@@ -404,9 +404,18 @@ export class Sf2eCharacterBuilder {
     for (const [lvl, attrs] of Object.entries(plan.boosts.levels)) {
       levelBoosts[lvl] = attrs.filter(a => ATTRIBUTE_KEYS.includes(a));
     }
+    // The token follows the character: its name, and the portrait if the token still has
+    // the default picture.
+    const tokenSrc: string = actor.prototypeToken?.texture?.src ?? '';
+    const portrait: string = actor.img ?? '';
+    const isDefault = (src: string) => !src || /default-icons|mystery-man/.test(src);
     await actor.update(
       {
         name: plan.name,
+        'prototypeToken.name': plan.name,
+        ...(isDefault(tokenSrc) && !isDefault(portrait)
+          ? { 'prototypeToken.texture.src': portrait }
+          : {}),
         'system.details.level.value': plan.level,
         ...(plan.xp != null ? { 'system.details.xp.value': plan.xp } : {}),
         'system.build.attributes.boosts': levelBoosts,
