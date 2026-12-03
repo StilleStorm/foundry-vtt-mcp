@@ -11,10 +11,16 @@ const record = JSON.parse(
 const url = `https://app.demiplane.com/nexus/starfinder2e/character-sheet/${record.uuid}`;
 const page = `<script>self.__next_f.push([1,${JSON.stringify(`1:${JSON.stringify(record)}`)}])</script>`;
 
+const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+
 function setup(queryResult: unknown = { actor: { id: 'a1', name: 'Cahnex' }, unresolved: [] }) {
   const query = vi.fn(async () => queryResult);
   const logger: any = { child: () => logger, info: vi.fn(), debug: vi.fn(), error: vi.fn() };
-  const fetchImpl = vi.fn(async () => new Response(page, { status: 200 }));
+  const fetchImpl = vi.fn(async (target: string) =>
+    target.endsWith('.png')
+      ? new Response(png, { status: 200, headers: { 'content-type': 'image/png' } })
+      : new Response(page, { status: 200 })
+  );
   const tools = new Sf2eImportDemiplaneTools({
     foundryClient: { query } as any,
     logger,
@@ -54,6 +60,37 @@ describe('sf2e-import-demiplane-character', () => {
 
   it('surfaces a Foundry-side refusal', async () => {
     const { tools } = setup({ error: 'Access denied', success: false });
-    await expect(tools.handleImportDemiplaneCharacter({ url })).rejects.toThrow(/Access denied/);
+    await expect(
+      tools.handleImportDemiplaneCharacter({ url, import_portrait: false })
+    ).rejects.toThrow(/Access denied/);
+  });
+
+  it('requires the GM to answer the portrait questions on a real import', async () => {
+    const { tools, fetchImpl } = setup();
+    await expect(tools.handleImportDemiplaneCharacter({ url })).rejects.toThrow(/import_portrait/);
+    await expect(
+      tools.handleImportDemiplaneCharacter({ url, import_portrait: true })
+    ).rejects.toThrow(/tokenize/);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('downloads the portrait and passes it on with the tokenize answer', async () => {
+    const { tools, query, fetchImpl } = setup();
+    await tools.handleImportDemiplaneCharacter({ url, import_portrait: true, tokenize: true });
+    expect(fetchImpl).toHaveBeenCalledWith(record.avatar_url, { redirect: 'error' });
+    const [, payload] = query.mock.calls[0] as unknown as [string, any];
+    expect(payload.portrait).toEqual({
+      data: png.toString('base64'),
+      mimeType: 'image/png',
+      tokenize: true,
+    });
+  });
+
+  it('sends no picture when the GM declines', async () => {
+    const { tools, query, fetchImpl } = setup();
+    await tools.handleImportDemiplaneCharacter({ url, import_portrait: false });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    const [, payload] = query.mock.calls[0] as unknown as [string, any];
+    expect(payload.portrait).toBeUndefined();
   });
 });

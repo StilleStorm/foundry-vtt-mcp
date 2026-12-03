@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { FoundryClient } from '../../foundry-client.js';
 import { Logger } from '../../logger.js';
-import { fetchDemiplaneCharacter, planFromDemiplane } from '../../systems/sf2e/demiplane.js';
+import {
+  fetchDemiplaneCharacter,
+  fetchDemiplanePortrait,
+  planFromDemiplane,
+} from '../../systems/sf2e/demiplane.js';
 
 export interface Sf2eImportDemiplaneToolsOptions {
   foundryClient: FoundryClient;
@@ -17,8 +21,21 @@ const importSchema = z
     replace: z.boolean().default(false),
     dry_run: z.boolean().default(false),
     folder: z.string().min(1).optional(),
+    import_portrait: z.boolean().optional(),
+    tokenize: z.boolean().optional(),
   })
-  .strict();
+  .strict()
+  // Pictures are the GM's call on every import and update: never assume.
+  .refine(a => a.dry_run || a.import_portrait !== undefined, {
+    message:
+      'import_portrait is required: ask the GM whether to use the Demiplane portrait for this character',
+    path: ['import_portrait'],
+  })
+  .refine(a => a.dry_run || !a.import_portrait || a.tokenize !== undefined, {
+    message:
+      'tokenize is required with import_portrait: ask the GM whether to make a round token from it',
+    path: ['tokenize'],
+  });
 
 /**
  * Starfinder 2e: import a character from a shared Demiplane character sheet.
@@ -52,7 +69,11 @@ export class Sf2eImportDemiplaneTools {
           'creates a new one. Returns what was matched, what was not, choices that need doing ' +
           "by hand, and the actor's computed AC, HP, saves, Perception, skills and spell DC " +
           'so they can be compared with the sheet. Use dry_run first to see the match report ' +
-          'without changing anything. Unofficial: relies on the format of Demiplane pages.',
+          'without changing anything. Before a real import or update, ALWAYS ask the GM two ' +
+          'questions and pass the answers: import the Demiplane portrait (import_portrait)? and ' +
+          'if so, make a round token from it (tokenize)? A GM may want their own pictures, so ' +
+          'never assume either answer, also not on later updates. Unofficial: relies on the ' +
+          'format of Demiplane pages.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -82,6 +103,19 @@ export class Sf2eImportDemiplaneTools {
               type: 'string',
               description: 'Folder for a newly created actor',
             },
+            import_portrait: {
+              type: 'boolean',
+              description:
+                "Use the sheet's portrait as the actor image (saved as WebP in the world). " +
+                'Required unless dry_run: ask the GM. false keeps the current images.',
+            },
+            tokenize: {
+              type: 'boolean',
+              description:
+                'With import_portrait: also make a round, frameless token image (transparent ' +
+                'outside the circle) and use it for the token; false uses the portrait as is. ' +
+                'Required with import_portrait: ask the GM.',
+            },
           },
           required: ['url'],
         },
@@ -90,7 +124,8 @@ export class Sf2eImportDemiplaneTools {
   }
 
   async handleImportDemiplaneCharacter(args: any): Promise<any> {
-    const { url, actor, replace, dry_run, folder } = importSchema.parse(args);
+    const { url, actor, replace, dry_run, folder, import_portrait, tokenize } =
+      importSchema.parse(args);
     this.logger.info('Importing Demiplane character', { url, actor, dry_run });
 
     const fetched = await fetchDemiplaneCharacter(url, this.fetchImpl);
@@ -99,8 +134,18 @@ export class Sf2eImportDemiplaneTools {
       throw new Error(`Only Starfinder 2e sheets are supported (this link is ${fetched.nexus})`);
     }
 
+    let portrait: { data: string; mimeType: string; tokenize: boolean } | undefined;
+    if (!dry_run && import_portrait) {
+      if (!plan.portraitUrl) throw new Error('The Demiplane sheet has no portrait to import');
+      portrait = {
+        ...(await fetchDemiplanePortrait(plan.portraitUrl, this.fetchImpl)),
+        tokenize: tokenize === true,
+      };
+    }
+
     const report = await this.foundryClient.query('foundry-mcp-bridge.sf2e-build-character', {
       plan,
+      ...(portrait ? { portrait } : {}),
       ...(actor ? { actorIdentifier: actor } : {}),
       replace,
       dryRun: dry_run,
@@ -110,7 +155,13 @@ export class Sf2eImportDemiplaneTools {
 
     return {
       source: plan.source.url,
-      character: { name: plan.name, level: plan.level, class: plan.class, ancestry: plan.ancestry },
+      character: {
+        name: plan.name,
+        level: plan.level,
+        class: plan.class,
+        ancestry: plan.ancestry,
+        hasPortrait: plan.portraitUrl !== null,
+      },
       ...report,
       // Things the sheet holds that cannot be matched to compendium items.
       ...(plan.freeTextItems ? { freeTextItems: plan.freeTextItems } : {}),

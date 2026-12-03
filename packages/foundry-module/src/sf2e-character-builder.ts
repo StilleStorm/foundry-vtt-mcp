@@ -71,6 +71,8 @@ export interface Sf2eBuildReport {
   needsManualChoice: { item: string; choice: string }[];
   notes: string[];
   stats?: Record<string, unknown>;
+  /** Saved portrait and token image paths, when a portrait was imported. */
+  images?: { portrait: string; token: string | null };
 }
 
 interface IndexEntry {

@@ -44,6 +44,8 @@ export interface DemiplaneCharacterRecord {
   uuid: string;
   name?: string;
   level?: number;
+  /** Portrait uploaded by the player. */
+  avatar_url?: string | null;
   nexus?: { slug?: string } | null;
   data: { engines: DemiplaneEngine[] };
 }
@@ -109,6 +111,8 @@ export interface Sf2eBuildPlan {
   items: PlannedItem[];
   /** Equipment typed into the sheet's free-text field; cannot be matched automatically. */
   freeTextItems: string | null;
+  /** Portrait image link, if the player uploaded one. */
+  portraitUrl: string | null;
   /** Engines that were not understood, for reporting. */
   ignored: string[];
 }
@@ -288,6 +292,8 @@ export function planFromDemiplane(
     spellSlots: {},
     items: [],
     freeTextItems: (custom.get('character_other-items-freetext') as string) || null,
+    portraitUrl:
+      typeof record.avatar_url === 'string' && record.avatar_url ? record.avatar_url : null,
     ignored: [],
   };
 
@@ -435,4 +441,34 @@ export function planFromDemiplane(
   plan.items = merged;
 
   return plan;
+}
+
+/** Hosts Demiplane serves uploaded portraits from. Nothing else is fetched. */
+const PORTRAIT_HOSTS = [
+  /^demiplane-prod-app-avatar\.s3\.[a-z0-9-]+\.amazonaws\.com$/,
+  /(^|\.)demiplane\.com$/,
+];
+const PORTRAIT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+export const MAX_PORTRAIT_BYTES = 8 * 1024 * 1024;
+
+/** Download a character portrait from Demiplane as base64, with type and size checks. */
+export async function fetchDemiplanePortrait(
+  url: string,
+  fetchImpl: typeof fetch = fetch
+): Promise<{ data: string; mimeType: string }> {
+  const parsed = new URL(url);
+  if (parsed.protocol !== 'https:' || !PORTRAIT_HOSTS.some(h => h.test(parsed.hostname))) {
+    throw new Error(`Portrait link is not on a Demiplane image host: ${parsed.hostname}`);
+  }
+  const response = await fetchImpl(parsed.toString(), { redirect: 'error' });
+  if (!response.ok) throw new Error(`Portrait download failed: HTTP ${response.status}`);
+  const mimeType = (response.headers.get('content-type') ?? '').split(';')[0]?.trim() ?? '';
+  if (!PORTRAIT_TYPES.includes(mimeType)) {
+    throw new Error(`Portrait is not a supported image (${mimeType || 'unknown type'})`);
+  }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (bytes.length > MAX_PORTRAIT_BYTES) {
+    throw new Error(`Portrait is larger than ${MAX_PORTRAIT_BYTES / 1024 / 1024} MB`);
+  }
+  return { data: bytes.toString('base64'), mimeType };
 }

@@ -5,7 +5,9 @@ import {
   Sf2eCharacterBuilder,
   type Sf2eBuildPlan,
   type Sf2eBuildReport,
+  sluggify,
 } from './sf2e-character-builder.js';
+import { savePortrait, type PortraitInput } from './portrait-image.js';
 
 // The same five characters foundry.utils.escapeHTML replaces in v14, kept local because
 // that helper isn't confirmed in v13, this module's minimum.
@@ -5131,6 +5133,8 @@ export class FoundryDataAccess {
     replace?: boolean;
     dryRun?: boolean;
     folder?: string;
+    /** Portrait to save as the actor image, optionally also as a round token. */
+    portrait?: PortraitInput;
   }): Promise<Sf2eBuildReport> {
     this.validateFoundryState();
     if ((game as any).system?.id !== 'sf2e') {
@@ -5192,6 +5196,22 @@ export class FoundryDataAccess {
         if (!actor) throw new Error(`Failed to create actor "${request.plan.name}"`);
       }
       const report = await builder.build(actor);
+      if (request.portrait) {
+        try {
+          const saved = await savePortrait(request.portrait, sluggify(request.plan.name));
+          await actor.update({
+            img: saved.portrait,
+            'prototypeToken.texture.src': saved.token ?? saved.portrait,
+            // A round token is its own frame: keep the dynamic token ring off.
+            ...(saved.token ? { 'prototypeToken.ring.enabled': false } : {}),
+          });
+          report.images = saved;
+        } catch (error) {
+          report.notes.push(
+            `Portrait not saved: ${error instanceof Error ? error.message : String(error)}`
+          );
+        }
+      }
       this.auditLog(
         'sf2eBuildCharacter',
         { actorId: actor.id, name: request.plan.name },

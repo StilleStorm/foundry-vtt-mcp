@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   extractDemiplaneCharacter,
   fetchDemiplaneCharacter,
+  fetchDemiplanePortrait,
   parseDemiplaneUrl,
   planFromDemiplane,
   type DemiplaneCharacterRecord,
@@ -142,5 +143,32 @@ describe('planFromDemiplane', () => {
 
   it('leaves nothing unexplained', () => {
     expect(plan.ignored).toEqual([]);
+  });
+});
+
+describe('fetchDemiplanePortrait', () => {
+  const image = (type: string) =>
+    vi.fn(async () => new Response(Buffer.from('img'), { headers: { 'content-type': type } }));
+
+  it('downloads an image from the Demiplane avatar host', async () => {
+    const result = await fetchDemiplanePortrait(
+      record.avatar_url as string,
+      image('image/png') as any
+    );
+    expect(result).toEqual({ data: Buffer.from('img').toString('base64'), mimeType: 'image/png' });
+  });
+
+  it('refuses other hosts and non-images', async () => {
+    const fetchImpl = image('image/png');
+    await expect(
+      fetchDemiplanePortrait('https://example.com/a.png', fetchImpl as any)
+    ).rejects.toThrow(/not on a Demiplane image host/);
+    await expect(
+      fetchDemiplanePortrait('http://demiplane.com/a.png', fetchImpl as any)
+    ).rejects.toThrow(/not on a Demiplane image host/);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    await expect(
+      fetchDemiplanePortrait(record.avatar_url as string, image('text/html') as any)
+    ).rejects.toThrow(/not a supported image/);
   });
 });

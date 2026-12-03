@@ -3,6 +3,7 @@
  "uuid": "dc33f58b-0776-4008-849a-ab6689a1209f",
  "name": "Cahnex",
  "level": 3,
+ "avatar_url": "https://demiplane-prod-app-avatar.s3.us-west-2.amazonaws.com/example.png",
  "data": {
   "engines": [
    {
