@@ -415,6 +415,11 @@ export class Sf2eCharacterBuilder {
       {
         name: plan.name,
         'prototypeToken.name': plan.name,
+        // A player character's token: linked to the actor (damage and conditions reach
+        // the sheet), with vision, on the party's side.
+        'prototypeToken.actorLink': true,
+        'prototypeToken.sight.enabled': true,
+        'prototypeToken.disposition': 1,
         ...(isDefault(tokenSrc) && !isDefault(portrait)
           ? { 'prototypeToken.texture.src': portrait }
           : {}),
