@@ -146,6 +146,19 @@ export function slugCandidates(
  * Assign chosen attributes to boost slots. Slots with fewer options are filled first so
  * a restricted slot ("con or wis") is not used up by a free one.
  */
+/**
+ * Spell slots of a spontaneous full caster (mystic, sorcerer-style) at a level: ranks up
+ * to half the level rounded up, 3 slots in a rank gained this level and 4 after that.
+ * The rulebooks' table is not in the system data, and Demiplane only stores the slots a
+ * sheet has used, so this is the maximum; the sheet's counts give the current value.
+ */
+export function spontaneousSlots(level: number): Record<number, number> {
+  const slots: Record<number, number> = {};
+  const highest = Math.min(9, Math.ceil(level / 2));
+  for (let rank = 1; rank <= highest; rank++) slots[rank] = level >= 2 * rank ? 4 : 3;
+  return slots;
+}
+
 export function assignBoosts(
   slots: Record<string, { value: string[]; selected?: string | null }>,
   chosen: string[]
@@ -632,8 +645,16 @@ export class Sf2eCharacterBuilder {
     for (const key of entryKeys) {
       if (!key) continue;
       const slots: Record<string, { max: number; value: number }> = {};
-      for (const [rank, count] of Object.entries(this.plan.spellSlots[key] ?? {})) {
-        slots[`slot${rank}`] = { max: count, value: count };
+      const current = this.plan.spellSlots[key] ?? {};
+      if (hasRepertoire && key === mainKey) {
+        for (const [rank, max] of Object.entries(spontaneousSlots(this.plan.level))) {
+          const value = current[rank];
+          slots[`slot${rank}`] = { max, value: value === undefined ? max : Math.min(value, max) };
+        }
+      } else {
+        for (const [rank, count] of Object.entries(current)) {
+          slots[`slot${rank}`] = { max: count, value: count };
+        }
       }
       const [entry] = await actor.createEmbeddedDocuments(
         'Item',
@@ -674,7 +695,11 @@ export class Sf2eCharacterBuilder {
     const connectionText: string = connection?.system?.description?.value ?? '';
     const listStart = connectionText.indexOf('Connection Spells');
     if (mainEntryId && listStart >= 0) {
-      const maxRank = Math.max(0, ...Object.keys(this.plan.spellSlots[mainKey] ?? {}).map(Number));
+      const maxRank = Math.max(
+        0,
+        ...Object.keys(this.plan.spellSlots[mainKey] ?? {}).map(Number),
+        ...Object.keys(hasRepertoire ? spontaneousSlots(this.plan.level) : {}).map(Number)
+      );
       const listEnd = connectionText.indexOf('Epiphany', listStart);
       const list = connectionText.slice(listStart, listEnd >= 0 ? listEnd : undefined);
       const pattern = /(cantrip|(\d+)(?:st|nd|rd|th)):\s*@UUID\[([^\]]+)\]/g;
