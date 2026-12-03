@@ -41,6 +41,7 @@ import { Sf2eImportDemiplaneTools } from './tools/sf2e/import-demiplane.js';
 import { MapGenerationTools } from './tools/map-generation.js';
 
 import { TokenManipulationTools } from './tools/token-manipulation.js';
+import { ActorImageTools } from './tools/actor-image.js';
 
 import { DSA5CharacterCreator } from './systems/dsa5/character-creator.js';
 import { DSA5JsonActorImporter } from './systems/dsa5/json-actor-importer.js';
@@ -1223,6 +1224,7 @@ async function startBackend(): Promise<void> {
   const ownershipTools = new OwnershipTools({ foundryClient, logger });
 
   const tokenManipulationTools = new TokenManipulationTools({ foundryClient, logger });
+  const actorImageTools = new ActorImageTools({ foundryClient, logger });
 
   const wfrp4eUpdateActorTools = new WFRP4eUpdateActorTools({ foundryClient, logger });
   const wfrp4eAddItemsTools = new WFRP4eAddItemsTools({ foundryClient, logger });
@@ -1459,6 +1461,7 @@ async function startBackend(): Promise<void> {
     ...sf2eImportDemiplaneTools.getToolDefinitions(),
 
     ...tokenManipulationTools.getToolDefinitions(),
+    ...actorImageTools.getToolDefinitions(),
 
     ...mapGenerationTools.getToolDefinitions(),
 
@@ -1747,6 +1750,11 @@ async function startBackend(): Promise<void> {
 
                 case 'update-token':
                   result = await tokenManipulationTools.handleUpdateToken(args);
+
+                  break;
+
+                case 'set-actor-image':
+                  result = await actorImageTools.handleSetActorImage(args);
 
                   break;
 
