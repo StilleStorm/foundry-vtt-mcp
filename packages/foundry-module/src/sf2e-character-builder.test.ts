@@ -4,6 +4,7 @@ import {
   assignBoosts,
   slugCandidates,
   sluggify,
+  spontaneousSlots,
 } from './sf2e-character-builder.js';
 
 describe('sluggify', () => {
@@ -74,5 +75,14 @@ describe('Sf2eCharacterBuilder.applyPicks', () => {
     const source = { system: { rules: [{ key: 'ChoiceSet', choices: { config: 'skills' } }] } };
     Sf2eCharacterBuilder.applyPicks(source, undefined);
     expect((source.system.rules[0] as any).selection).toBeUndefined();
+  });
+});
+
+describe('spontaneousSlots', () => {
+  it('follows the full-caster table: 3 in a new rank, then 4', () => {
+    expect(spontaneousSlots(1)).toEqual({ 1: 3 });
+    expect(spontaneousSlots(3)).toEqual({ 1: 4, 2: 3 });
+    expect(spontaneousSlots(5)).toEqual({ 1: 4, 2: 4, 3: 3 });
+    expect(Object.keys(spontaneousSlots(20))).toHaveLength(9);
   });
 });
