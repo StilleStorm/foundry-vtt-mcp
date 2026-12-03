@@ -1153,6 +1153,7 @@ export class QueryHandlers {
     dryRun?: boolean;
     folder?: string;
     portrait?: { data: string; mimeType: string; tokenize: boolean };
+    source?: string;
   }): Promise<any> {
     const gmCheck = this.validateGMAccess();
     if (!gmCheck.allowed) {

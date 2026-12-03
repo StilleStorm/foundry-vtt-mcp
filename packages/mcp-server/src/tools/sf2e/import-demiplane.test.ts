@@ -40,7 +40,12 @@ describe('sf2e-import-demiplane-character', () => {
 
     const [name, payload] = query.mock.calls[0] as unknown as [string, any];
     expect(name).toBe('foundry-mcp-bridge.sf2e-build-character');
-    expect(payload).toMatchObject({ actorIdentifier: 'Mikołaj', dryRun: true, replace: false });
+    expect(payload).toMatchObject({
+      actorIdentifier: 'Mikołaj',
+      dryRun: true,
+      replace: false,
+      source: 'demiplane',
+    });
     expect(payload.plan).toMatchObject({ name: 'Cahnex', class: 'mystic', level: 3 });
     expect(result).toMatchObject({
       character: { name: 'Cahnex', level: 3, class: 'mystic', ancestry: 'pahtra' },

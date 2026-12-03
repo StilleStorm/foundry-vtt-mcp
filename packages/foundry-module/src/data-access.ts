@@ -5135,8 +5135,19 @@ export class FoundryDataAccess {
     folder?: string;
     /** Portrait to save as the actor image, optionally also as a round token. */
     portrait?: PortraitInput;
+    /** Where the plan came from; "demiplane" is subject to the module's import setting. */
+    source?: string;
   }): Promise<Sf2eBuildReport> {
     this.validateFoundryState();
+    if (
+      request.source === 'demiplane' &&
+      game.settings.get(this.moduleId, 'enableDemiplaneImport') === false
+    ) {
+      throw new Error(
+        'Demiplane character import is turned off in the Foundry MCP Bridge module settings ' +
+          '(Enable Demiplane Character Import)'
+      );
+    }
     if ((game as any).system?.id !== 'sf2e') {
       throw new Error(
         `Starfinder 2e character builds need the sf2e system (active: ${(game as any).system?.id})`

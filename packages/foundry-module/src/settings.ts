@@ -249,6 +249,17 @@ export class ModuleSettings {
       default: true,
     });
 
+    game.settings.register(this.moduleId, 'enableDemiplaneImport', {
+      name: 'Enable Demiplane Character Import',
+      hint:
+        'Starfinder 2e: let the AI import characters from shared Demiplane character sheets. ' +
+        'Unofficial: reads the public sheet page, whose format Demiplane may change.',
+      scope: 'world',
+      config: true,
+      type: Boolean,
+      default: true,
+    });
+
     // ============================================================================
     // SECTION 3: SAFETY CONTROLS - Limits on AI model's Actions
     // ============================================================================
@@ -466,6 +477,7 @@ export class ModuleSettings {
       'connectionType',
       // Permissions
       'allowWriteOperations',
+      'enableDemiplaneImport',
       // Safety Controls
       'maxActorsPerRequest',
       // Enhanced Creature Index
@@ -582,6 +594,7 @@ export class ModuleSettings {
       'connectionType',
       // Permissions
       'allowWriteOperations',
+      'enableDemiplaneImport',
       // Safety Controls
       'maxActorsPerRequest',
       // Enhanced Creature Index

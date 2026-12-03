@@ -145,6 +145,7 @@ export class Sf2eImportDemiplaneTools {
 
     const report = await this.foundryClient.query('foundry-mcp-bridge.sf2e-build-character', {
       plan,
+      source: 'demiplane',
       ...(portrait ? { portrait } : {}),
       ...(actor ? { actorIdentifier: actor } : {}),
       replace,
