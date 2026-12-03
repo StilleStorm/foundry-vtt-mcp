@@ -459,6 +459,21 @@ export class Sf2eCharacterBuilder {
       else
         lores.push({ type: 'lore', name, system: { proficient: { value: Math.min(4, steps) } } });
     }
+    for (const lore of this.additionalLores(actor)) {
+      const existing = Array.from(actor.items as any[]).find(
+        i => i.type === 'lore' && i.name === lore.name
+      );
+      const planned = lores.find(l => l.name === lore.name);
+      if (planned)
+        planned.system.proficient.value = Math.max(planned.system.proficient.value, lore.rank);
+      else if (existing) {
+        if (existing.system.proficient.value < lore.rank) {
+          await existing.update({ 'system.proficient.value': lore.rank });
+        }
+      } else
+        lores.push({ type: 'lore', name: lore.name, system: { proficient: { value: lore.rank } } });
+      this.report.notes.push(`${lore.name} added from Additional Lore`);
+    }
     if (lores.length > 0) await actor.createEmbeddedDocuments('Item', lores, { render: false });
 
     // 5. Spellcasting.
@@ -511,6 +526,37 @@ export class Sf2eCharacterBuilder {
 
     this.report.stats = this.collectStats(actor);
     return this.report;
+  }
+
+  /**
+   * Additional Lore only describes its effect: "choose a Lore; trained, plus a skill
+   * increase to it at 3rd, 7th and 15th level". When another feat grants it for a named
+   * Lore ("the Additional Lore general feat for Pahtra Lore"), that Lore is known.
+   */
+  private additionalLores(actor: any): { name: string; rank: number }[] {
+    const feats = Array.from(actor.items as any[]).filter(i => i.type === 'feat');
+    const rank = Math.min(4, 1 + [3, 7, 15].filter(l => this.plan.level >= l).length);
+    const out: { name: string; rank: number }[] = [];
+    for (const feat of feats.filter(i => i.slug === 'additional-lore')) {
+      const flags = feat.flags ?? {};
+      const grantedBy = flags.sf2e?.grantedBy ?? flags.pf2e?.grantedBy ?? flags.system?.grantedBy;
+      const parentId = grantedBy?.id;
+      const parent = parentId ? actor.items.get(parentId) : null;
+      const text: string = parent?.system?.description?.value ?? '';
+      const match = /Additional Lore(?:\})?\s*general feat for ([A-Z][\w'’ -]*? Lore)/.exec(text);
+      if (match) out.push({ name: match[1], rank });
+      else this.report.notes.push(`${feat.name}: choose its Lore by hand`);
+    }
+    return out;
+  }
+
+  /** The chosen connection-style class feature (tagged "<class>-connection"), if any. */
+  private connectionFeature(actor: any): any {
+    return Array.from(actor.items as any[]).find(
+      i =>
+        i.type === 'feat' &&
+        (i.system.traits?.otherTags ?? []).some((t: string) => t.endsWith('-connection'))
+    );
   }
 
   /**
@@ -579,13 +625,37 @@ export class Sf2eCharacterBuilder {
       spellSources.push(source);
     }
 
+    // Spells a connection adds to the repertoire at each rank ("cantrip: <spell>;
+    // 1st: <spell>; ..." in its text), up to the highest rank the character can cast.
+    const connection = this.connectionFeature(actor);
+    const mainEntryId = entryIds.get(mainKey);
+    const connectionText: string = connection?.system?.description?.value ?? '';
+    const listStart = connectionText.indexOf('Connection Spells');
+    if (mainEntryId && listStart >= 0) {
+      const maxRank = Math.max(0, ...Object.keys(this.plan.spellSlots[mainKey] ?? {}).map(Number));
+      const listEnd = connectionText.indexOf('Epiphany', listStart);
+      const list = connectionText.slice(listStart, listEnd >= 0 ? listEnd : undefined);
+      const pattern = /(cantrip|(\d+)(?:st|nd|rd|th)):\s*@UUID\[([^\]]+)\]/g;
+      for (let m = pattern.exec(list); m; m = pattern.exec(list)) {
+        const rank = m[2] ? Number(m[2]) : 0;
+        const uuid = m[3];
+        if (rank > maxRank) continue;
+        const already = spellSources.some(
+          s =>
+            s._stats?.compendiumSource === uuid && (s.system.location.heightenedLevel ?? 0) === rank
+        );
+        if (already) continue;
+        const source = await this.getSource(uuid);
+        if (!source) continue;
+        source.system.location = { value: mainEntryId };
+        if (rank > (source.system.level?.value ?? 1)) source.system.location.heightenedLevel = rank;
+        spellSources.push(source);
+        this.report.notes.push(`Connection spell ${source.name} added from ${connection.name}`);
+      }
+    }
+
     // Focus spells granted by a chosen class feature ("initial: <spell>" in its text).
     if (actor.items.some((i: any) => i.slug === 'initial-epiphany')) {
-      const connection = Array.from(actor.items as any[]).find(
-        i =>
-          i.type === 'feat' &&
-          (i.system.traits?.otherTags ?? []).some((t: string) => t.endsWith('-connection'))
-      );
       const match = connection
         ? /initial:\s*@UUID\[([^\]]+)\]/.exec(connection.system.description?.value ?? '')
         : null;
