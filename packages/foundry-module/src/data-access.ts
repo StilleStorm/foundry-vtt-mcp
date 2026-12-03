@@ -1,6 +1,7 @@
 import { MODULE_ID, ERROR_MESSAGES, TOKEN_DISPOSITIONS } from './constants.js';
 import { permissionManager } from './permissions.js';
 import { transactionManager } from './transaction-manager.js';
+import { savePortrait } from './portrait-image.js';
 
 // The same five characters foundry.utils.escapeHTML replaces in v14, kept local because
 // that helper isn't confirmed in v13, this module's minimum.
@@ -8533,6 +8534,94 @@ export class FoundryDataAccess {
   /**
    * Update token properties
    */
+  /**
+   * Set an actor's picture from an image in the Data folder: saved as WebP in the world,
+   * optionally with a round, frameless token, and applied to the actor's placed tokens.
+   */
+  async setActorImage(data: {
+    actor: string;
+    image: string;
+    tokenize: boolean;
+    update_scene_tokens?: boolean;
+  }): Promise<any> {
+    this.validateFoundryState();
+    const permission = permissionManager.checkWritePermission('createActor', { quantity: 1 });
+    if (!permission.allowed) {
+      this.auditLog('setActorImage', data, 'failure', permission.reason);
+      throw new Error(`${ERROR_MESSAGES.ACCESS_DENIED}: ${permission.reason}`);
+    }
+    if (
+      /^[a-z][a-z0-9+.-]*:/i.test(data.image) ||
+      data.image.startsWith('/') ||
+      data.image.includes('..')
+    ) {
+      throw new Error('image must be a path inside the Foundry Data folder');
+    }
+
+    try {
+      const actor = this.findActorByIdentifier(data.actor);
+      if (!actor) throw new Error(`Actor not found: "${data.actor}"`);
+
+      const response = await fetch(encodeURI(data.image));
+      if (!response.ok) {
+        throw new Error(`Could not load "${data.image}" (HTTP ${response.status})`);
+      }
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      }
+      const slug =
+        String(actor.name ?? 'actor')
+          .toLowerCase()
+          .normalize('NFKD')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'actor';
+      const saved = await savePortrait(
+        {
+          data: btoa(binary),
+          mimeType: response.headers.get('content-type') ?? 'image/png',
+          tokenize: data.tokenize,
+        },
+        slug
+      );
+
+      const tokenSrc = saved.token ?? saved.portrait;
+      const tokenUpdate: Record<string, unknown> = { 'texture.src': tokenSrc };
+      if (saved.token) tokenUpdate['ring.enabled'] = false;
+      await actor.update({
+        img: saved.portrait,
+        'prototypeToken.texture.src': tokenSrc,
+        ...(saved.token ? { 'prototypeToken.ring.enabled': false } : {}),
+      });
+
+      let tokensUpdated = 0;
+      const scene = (game.scenes as any)?.current;
+      if (data.update_scene_tokens !== false && scene) {
+        const updates = (scene.tokens?.contents ?? [])
+          .filter((t: any) => t.actorId === actor.id)
+          .map((t: any) => ({ _id: t.id, ...tokenUpdate }));
+        if (updates.length) {
+          await scene.updateEmbeddedDocuments('Token', updates);
+          tokensUpdated = updates.length;
+        }
+      }
+
+      this.auditLog('setActorImage', data, 'success');
+      return {
+        success: true,
+        actor: { id: actor.id, name: actor.name },
+        portrait: saved.portrait,
+        token: saved.token,
+        tokensUpdated,
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
+      this.auditLog('setActorImage', data, 'failure', message);
+      throw new Error(`Failed to set actor image: ${message}`);
+    }
+  }
+
   async updateToken(data: { tokenId: string; updates: Record<string, any> }): Promise<any> {
     this.validateFoundryState();
 

@@ -148,6 +148,7 @@ export class QueryHandlers {
     // Phase 7: Token manipulation queries
     CONFIG.queries[`${modulePrefix}.move-token`] = this.handleMoveToken.bind(this);
     CONFIG.queries[`${modulePrefix}.update-token`] = this.handleUpdateToken.bind(this);
+    CONFIG.queries[`${modulePrefix}.set-actor-image`] = this.handleSetActorImage.bind(this);
     CONFIG.queries[`${modulePrefix}.delete-tokens`] = this.handleDeleteTokens.bind(this);
     CONFIG.queries[`${modulePrefix}.get-token-details`] = this.handleGetTokenDetails.bind(this);
     CONFIG.queries[`${modulePrefix}.toggle-token-condition`] =
@@ -1545,6 +1546,17 @@ export class QueryHandlers {
   /**
    * Handle update token request
    */
+  private async handleSetActorImage(data: any): Promise<any> {
+    const gmCheck = this.validateGMAccess();
+    if (!gmCheck.allowed) {
+      return { error: 'Access denied', success: false };
+    }
+    if (!data?.actor || !data?.image || typeof data?.tokenize !== 'boolean') {
+      throw new Error('actor, image and tokenize are required');
+    }
+    return await this.dataAccess.setActorImage(data);
+  }
+
   private async handleUpdateToken(data: {
     tokenId: string;
     updates: Record<string, any>;
