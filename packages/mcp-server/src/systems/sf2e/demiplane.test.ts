@@ -1,8 +1,9 @@
 /**
  * Demiplane character import: link validation, page extraction and build planning.
  *
- * The fixture is a real shared Starfinder 2e sheet (a level 3 pahtra mystic) with the
- * free-text biography and avatar removed.
+ * The fixture is a real shared Starfinder 2e sheet (a level 5 shirren mystic, shared for
+ * testing by its owner) with the avatar link replaced and account fields dropped. Gear and
+ * sheet values are tested with a small made-up record, since that character has no gear.
  */
 
 import { readFileSync } from 'node:fs';
@@ -70,61 +71,138 @@ describe('fetchDemiplaneCharacter', () => {
 describe('planFromDemiplane', () => {
   const plan = planFromDemiplane(record, source);
 
-  it('reads identity and sheet state', () => {
+  it('reads the identity and the builder choices', () => {
     expect(plan).toMatchObject({
-      name: 'Cahnex',
-      level: 3,
-      xp: 785,
-      heroPoints: 1,
-      hpCurrent: 26,
-      focusCurrent: 1,
-      credits: 1241,
-      ancestry: 'pahtra',
-      heritage: 'meyels-chosen-pahtra',
-      background: 'wayfinder',
+      name: "Va'Zha",
+      level: 5,
+      ancestry: 'shirren',
+      heritage: 'winged-shirren',
+      background: 'dream-prophet',
       class: 'mystic',
       classFeatureChoices: ['healing-mystic'],
+      portraitUrl: record.avatar_url,
     });
   });
 
   it('sorts attribute boosts by source', () => {
     expect(plan.boosts).toEqual({
-      ancestry: ['wis'],
-      background: ['wis', 'int'],
-      levels: { '1': ['dex', 'int', 'con', 'wis'] },
+      ancestry: ['str'],
+      background: ['wis', 'cha'],
+      levels: { '1': ['wis', 'int', 'con', 'str'], '5': ['wis', 'con', 'str', 'cha'] },
     });
   });
 
-  it('counts skill and lore steps', () => {
-    expect(plan.skillSteps).toMatchObject({ medicine: 2, nature: 1, occultism: 1, arcana: 1 });
-    expect(plan.loreSteps).toEqual({ 'Life Science Lore': 1 });
+  it('counts skill steps', () => {
+    expect(plan.skillSteps).toEqual({
+      society: 1,
+      religion: 1,
+      survival: 1,
+      medicine: 2,
+      nature: 1,
+      occultism: 1,
+    });
+    expect(plan.loreSteps).toEqual({});
   });
 
-  it('places feats in their slots', () => {
+  it('places feats in their slots, with choices made inside a feat', () => {
     expect(plan.feats).toEqual([
-      { slug: 'pahtra-lore', name: 'Pahtra Lore', group: 'ancestry', level: 1 },
-      { slug: 'cantrip-expansion-mystic', name: 'Cantrip Expansion', group: 'class', level: 2 },
-      { slug: 'unmistakable-lore-rm', name: 'Unmistakable Lore', group: 'skill', level: 2 },
+      { slug: 'communalism', name: 'Communalism', group: 'ancestry', level: 1 },
+      { slug: 'spot-healing', name: 'Spot Healing', group: 'class', level: 2 },
+      {
+        slug: 'assurance-rm',
+        name: 'Assurance',
+        group: 'skill',
+        level: 2,
+        choices: ['medicine'],
+      },
       {
         slug: 'untrained-improvisation-rm',
         name: 'Untrained Improvisation',
         group: 'general',
         level: 3,
       },
+      { slug: 'waste-not', name: 'Waste Not', group: 'class', level: 4 },
+      { slug: 'ward-medic-rm', name: 'Ward Medic', group: 'skill', level: 4 },
+      { slug: 'eager-assistant', name: 'Eager Assistant', group: 'ancestry', level: 5 },
     ]);
   });
 
-  it('reads spells with their ranks and the slot counts', () => {
+  it('reads spells with their ranks, including a spell taken at two ranks', () => {
     const byRank = (r: number) =>
       plan.spells
         .filter(s => s.rank === r)
         .map(s => s.slug)
         .sort();
-    expect(byRank(0)).toEqual(
-      ['eldritch-lance', 'guidance-rm', 'reorient', 'ricochet', 'shield-rm', 'stumble'].sort()
-    );
-    expect(byRank(2)).toEqual(['darkness-rm', 'soul-surge']);
-    expect(plan.spellSlots).toEqual({ 'mystic-spellcasting': { '1': 4, '2': 3 } });
+    expect(byRank(0)).toEqual(['divine-lance-rm', 'guidance-rm', 'shield-rm', 'vitality-lash-rm']);
+    expect(byRank(1)).toEqual(['bless-rm', 'infuse-vitality-rm', 'wisp-ally']);
+    expect(byRank(2)).toEqual(['enhance-weapon', 'heal-rm', 'protection-rm']);
+    expect(byRank(3)).toEqual(['heal-rm', 'motivating-ringtone']);
+    expect(plan.spells.every(s => s.entry === 'mystic-spellcasting')).toBe(true);
+  });
+
+  it('leaves nothing unexplained', () => {
+    expect(plan.ignored).toEqual([]);
+    expect(plan.items).toEqual([]);
+  });
+});
+
+describe('planFromDemiplane: sheet state and gear', () => {
+  // A made-up record with the engine shapes Demiplane uses for gear and sheet values.
+  const engine = (id: string, slug: string, args: Record<string, unknown> = {}) => ({
+    id: `e-${id}`,
+    demiplaneEngineId: id,
+    name: `tabula/item/${slug}.eng`,
+    type: 'DemiplaneEngine',
+    args: { id: null, slug, sourceRow: 'manual-sheet-drawer', ...args },
+  });
+  const custom = (name: string, value: unknown) => ({
+    id: `custom_${name}`,
+    demiplaneEngineId: `c-${name}`,
+    name,
+    type: 'CustomDemiplaneEngine',
+    value,
+    args: { id: null },
+  });
+  const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+  const gear: DemiplaneCharacterRecord = {
+    id: 1,
+    uuid: ID,
+    name: 'Test',
+    level: 2,
+    data: {
+      engines: [
+        engine(id(1), 'quilted-armor-sf'),
+        engine(id(2), 'armor-improvement-tactical', { parentEngine: id(1) }),
+        engine(id(3), 'laser-pistol'),
+        engine(id(4), 'medpatch-tactical'),
+        engine(id(5), 'medpatch-tactical'),
+        engine(id(6), 'ultralight-wings-tactical'),
+        custom(`${id(1)}-is-equipped`, 1),
+        custom(`${id(6)}-is-equipped`, 0),
+        custom('character_hand_offhand_equipped-id', id(3)),
+        custom('character_hand_both_equipped-id', 'na'),
+        custom('exp', '785'),
+        custom('character_hero-points', 1),
+        custom('character_hit-points_current', '26'),
+        custom('character_focus_current', 1),
+        custom('character_currency_credits', '1241'),
+        custom('character_spell-feature_mystic-spellcasting_spell-slots_rank-1_current', 4),
+        custom('character_other-items-freetext', '[climbing kit, commercial]'),
+      ],
+    },
+  } as unknown as DemiplaneCharacterRecord;
+  const plan = planFromDemiplane(gear, source);
+
+  it('reads the sheet values', () => {
+    expect(plan).toMatchObject({
+      xp: 785,
+      heroPoints: 1,
+      hpCurrent: 26,
+      focusCurrent: 1,
+      credits: 1241,
+      spellSlots: { 'mystic-spellcasting': { '1': 4 } },
+      freeTextItems: '[climbing kit, commercial]',
+    });
   });
 
   it('reads items with equipped state, hands, grade and merged stacks', () => {
@@ -133,16 +211,11 @@ describe('planFromDemiplane', () => {
       { slug: 'quilted-armor-sf', quantity: 1, equipped: true, held: null, grade: 'tactical' },
     ]);
     expect(item('laser-pistol')[0]).toMatchObject({ equipped: true, held: 'offhand' });
-    expect(item('regenerative-rune-splice')[0]).toMatchObject({ equipped: true });
     expect(item('ultralight-wings-tactical')[0]).toMatchObject({ equipped: false });
     expect(item('medpatch-tactical')).toEqual([
       { slug: 'medpatch-tactical', quantity: 2, equipped: false, held: null, grade: null },
     ]);
     expect(plan.items.some(i => i.slug.startsWith('armor-improvement'))).toBe(false);
-    expect(plan.freeTextItems).toBe('[climbing kit, commercial]');
-  });
-
-  it('leaves nothing unexplained', () => {
     expect(plan.ignored).toEqual([]);
   });
 });

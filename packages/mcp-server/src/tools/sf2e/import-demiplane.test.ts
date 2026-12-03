@@ -13,7 +13,7 @@ const page = `<script>self.__next_f.push([1,${JSON.stringify(`1:${JSON.stringify
 
 const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-function setup(queryResult: unknown = { actor: { id: 'a1', name: 'Cahnex' }, unresolved: [] }) {
+function setup(queryResult: unknown = { actor: { id: 'a1', name: "Va'Zha" }, unresolved: [] }) {
   const query = vi.fn(async () => queryResult);
   const logger: any = { child: () => logger, info: vi.fn(), debug: vi.fn(), error: vi.fn() };
   const fetchImpl = vi.fn(async (target: string) =>
@@ -34,24 +34,24 @@ describe('sf2e-import-demiplane-character', () => {
     const { tools, query } = setup();
     const result = await tools.handleImportDemiplaneCharacter({
       url,
-      actor: 'Mikołaj',
+      actor: 'Player One',
       dry_run: true,
     });
 
     const [name, payload] = query.mock.calls[0] as unknown as [string, any];
     expect(name).toBe('foundry-mcp-bridge.sf2e-build-character');
     expect(payload).toMatchObject({
-      actorIdentifier: 'Mikołaj',
+      actorIdentifier: 'Player One',
       dryRun: true,
       replace: false,
       source: 'demiplane',
     });
-    expect(payload.plan).toMatchObject({ name: 'Cahnex', class: 'mystic', level: 3 });
+    expect(payload.plan).toMatchObject({ name: "Va'Zha", class: 'mystic', level: 5 });
     expect(result).toMatchObject({
-      character: { name: 'Cahnex', level: 3, class: 'mystic', ancestry: 'pahtra' },
+      character: { name: "Va'Zha", level: 5, class: 'mystic', ancestry: 'shirren' },
       actor: { id: 'a1' },
-      freeTextItems: '[climbing kit, commercial]',
     });
+    expect(result).not.toHaveProperty('freeTextItems');
   });
 
   it('rejects unknown arguments and non-Demiplane links before any request', async () => {
