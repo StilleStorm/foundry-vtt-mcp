@@ -19,6 +19,7 @@ import * as os from 'os';
 import * as fs from 'fs';
 
 import * as path from 'path';
+import { SERVER_INSTRUCTIONS } from './server-instructions.js';
 
 const CONTROL_HOST = '127.0.0.1';
 
@@ -305,7 +306,7 @@ async function startWrapper() {
 
   const mcp = new Server(
     { name: config.server.name, version: config.server.version },
-    { capabilities: { tools: {} } }
+    { capabilities: { tools: {} }, instructions: SERVER_INSTRUCTIONS }
   );
 
   // Setup cleanup handlers - cross-platform approach
