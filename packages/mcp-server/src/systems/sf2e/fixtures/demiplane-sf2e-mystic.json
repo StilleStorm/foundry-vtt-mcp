@@ -1,0 +1,1049 @@
+{
+ "id": "1501642",
+ "uuid": "dc33f58b-0776-4008-849a-ab6689a1209f",
+ "name": "Cahnex",
+ "level": 3,
+ "avatar_url": "https://demiplane-prod-app-avatar.s3.us-west-2.amazonaws.com/example.png",
+ "data": {
+  "engines": [
+   {
+    "id": "3427098d-4898-4f0e-bc3a-fa4bfc728caf",
+    "demiplaneEngineId": "334e64e3-160d-43d4-8093-6b198e963454",
+    "name": "core/character.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_getting-started-current",
+    "demiplaneEngineId": "a0dfbdd2-2120-445d-860e-7333a2eec079",
+    "name": "getting-started-current",
+    "type": "CustomDemiplaneEngine",
+    "value": 1,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "1f686357-75d6-4918-a776-f011211ac491",
+    "demiplaneEngineId": "2b03dca7-bf40-41e9-a0a6-3a43884c916d",
+    "name": "tabula/ancestry/pahtra.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "tableID": "ancestry",
+     "builderSection": "ancestry"
+    }
+   },
+   {
+    "id": "25c429b9-491a-4c9b-837a-36c916448637",
+    "demiplaneEngineId": "ff8fd801-e893-478f-ad57-2d36b8317d53",
+    "name": "tabula/heritage/meyels-chosen-pahtra.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "48ef8127-51df-47ab-b059-14f03559d4c2",
+     "name": "Meyel’s Chosen Pahtra",
+     "slug": "meyels-chosen-pahtra",
+     "sourceRow": "ancestry-heritage",
+     "parentEngine": "2b03dca7-bf40-41e9-a0a6-3a43884c916d",
+     "builderSection": "ancestry"
+    }
+   },
+   {
+    "id": "a2612a72-4c5a-45b9-a90f-9a4453e9e06a",
+    "demiplaneEngineId": "9d389d44-a698-4e72-81bb-eaa321d73c16",
+    "name": "tabula/feat/pahtra-lore.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "e9c096aa-584c-4fd3-b977-a6685c174e5c",
+     "name": "Pahtra Lore",
+     "slug": "pahtra-lore",
+     "sourceRow": "ancestry-feats",
+     "parentEngine": "2b03dca7-bf40-41e9-a0a6-3a43884c916d",
+     "builderSection": "ancestry"
+    }
+   },
+   {
+    "id": "custom_ancestry-boost-option",
+    "demiplaneEngineId": "9f075f6b-732e-45ef-bfcd-e3ae129d15ca",
+    "name": "ancestry-boost-option",
+    "type": "CustomDemiplaneEngine",
+    "value": "default",
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "4463a1c7-a0a7-4b33-a34d-9d39f2944e96",
+    "demiplaneEngineId": "0a53cb5b-7e07-4555-b668-0fc133abe76d",
+    "name": "tabula/class/mystic.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "tableID": "class",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "e86570ed-9602-414d-adb1-474064f14f28",
+    "demiplaneEngineId": "deda29f8-45e6-4ffe-8a27-cd493b893ff7",
+    "name": "core/selection/attribute/boost.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "ccd8ba09-0bed-475c-bb47-25e2055ffe87",
+     "name": "Dexterity",
+     "slug": "dexterity",
+     "sourceRow": "attribute-boosts-level-1-rm",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_attribute-boosts-level-1-rm-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class",
+     "selectionGroup": "attribute-boosts-level-1-rm"
+    }
+   },
+   {
+    "id": "e86570ed-9602-414d-adb1-474064f14f28",
+    "demiplaneEngineId": "96c0e71f-38ec-420c-b6b0-2df2d4093c65",
+    "name": "core/selection/attribute/boost.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "818ec979-a819-497a-86d9-34bce58b97f6",
+     "name": "Intelligence",
+     "slug": "intelligence",
+     "sourceRow": "attribute-boosts-level-1-rm",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_attribute-boosts-level-1-rm-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class",
+     "selectionGroup": "attribute-boosts-level-1-rm"
+    }
+   },
+   {
+    "id": "e86570ed-9602-414d-adb1-474064f14f28",
+    "demiplaneEngineId": "0b13f1ed-6812-4f67-9a42-2cc23d7f17a5",
+    "name": "core/selection/attribute/boost.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "9d9bb615-7514-4f17-9281-d30a44ff8cfd",
+     "name": "Constitution",
+     "slug": "constitution",
+     "sourceRow": "attribute-boosts-level-1-rm",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_attribute-boosts-level-1-rm-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class",
+     "selectionGroup": "attribute-boosts-level-1-rm"
+    }
+   },
+   {
+    "id": "9a3136dd-fdd7-4663-b8e4-873b0f2434aa",
+    "demiplaneEngineId": "79875d98-c449-4e20-bf6a-f574c8232a7e",
+    "name": "core/selection/skill/increase/index.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "name": "Medicine",
+     "slug": "medicine",
+     "sourceRow": "skill-training-mystic",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_skill-training-mystic-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "9a3136dd-fdd7-4663-b8e4-873b0f2434aa",
+    "demiplaneEngineId": "bfe3f6ac-3058-4e03-8a69-76e9680fa86d",
+    "name": "core/selection/skill/increase/index.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "name": "Religion",
+     "slug": "religion",
+     "sourceRow": "skill-training-mystic",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_skill-training-mystic-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "9a3136dd-fdd7-4663-b8e4-873b0f2434aa",
+    "demiplaneEngineId": "c8d82977-4f07-4b7d-afe3-8a43e7747d73",
+    "name": "core/selection/skill/increase/index.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "name": "Survival",
+     "slug": "survival",
+     "sourceRow": "skill-training-mystic",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_skill-training-mystic-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "9a3136dd-fdd7-4663-b8e4-873b0f2434aa",
+    "demiplaneEngineId": "ffd4a339-2810-4714-80b4-62f497b65dbb",
+    "name": "core/selection/skill/increase/index.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "name": "Society",
+     "slug": "society",
+     "sourceRow": "skill-training-mystic",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_skill-training-mystic-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "a9afb886-c751-42c2-a6ce-2c9f10e8fb60",
+    "demiplaneEngineId": "058394d1-73d2-41cc-8158-a3115c885712",
+    "name": "tabula/class-feature/healing-mystic.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "d06b9bf3-bc11-47f3-a80b-ee5eff454fc9",
+     "name": "Healing",
+     "slug": "healing-mystic",
+     "sourceRow": "connection",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_connection-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "9a3136dd-fdd7-4663-b8e4-873b0f2434aa",
+    "demiplaneEngineId": "77fad12b-6fdc-4285-895e-b5bf3e9898df",
+    "name": "core/selection/skill/increase/index.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "name": "Nature",
+     "slug": "nature",
+     "sourceRow": "058394d1-73d2-41cc-8158-a3115c885712_select-skill-medicine-1bd2ed71-b19b-4c1f-a71b-56c488650eb7",
+     "parentEngine": "058394d1-73d2-41cc-8158-a3115c885712",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "custom_character_currency_starting_credits",
+    "demiplaneEngineId": "094f34e1-5598-432d-907b-ea74e7c334fc",
+    "name": "character_currency_starting_credits",
+    "type": "CustomDemiplaneEngine",
+    "value": 150,
+    "args": {
+     "id": null,
+     "parentEngine": "abbb7ba4-103c-404a-ab60-ee2bc85ac8b0_62f96869-c54d-49e3-bf48-1c7be899b4a1_equipment-fdb27f5a-6d76-4941-927f-6340c178e544"
+    }
+   },
+   {
+    "id": "e86570ed-9602-414d-adb1-474064f14f28",
+    "demiplaneEngineId": "7a6e97dd-dde2-452f-b1fb-ce3fe1d4c59a",
+    "name": "core/selection/attribute/boost.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "3cdd6ada-2674-46e4-a5cd-8b1010ef9414",
+     "name": "Wisdom",
+     "slug": "wisdom",
+     "sourceRow": "ancestry-boosts",
+     "parentEngine": "2b03dca7-bf40-41e9-a0a6-3a43884c916d",
+     "builderSection": "ancestry",
+     "selectionGroup": "ancestry"
+    }
+   },
+   {
+    "id": "2a426051-3aa5-4ee0-9cc7-d4b01f7ea3b8",
+    "demiplaneEngineId": "99b05dab-87de-4008-826f-c8f6fe5da29b",
+    "name": "tabula/background/wayfinder.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "tableID": "background",
+     "builderSection": "background"
+    }
+   },
+   {
+    "id": "9a3136dd-fdd7-4663-b8e4-873b0f2434aa",
+    "demiplaneEngineId": "29e06082-d149-42f8-ad80-f7d3b4e7028a",
+    "name": "core/selection/skill/increase/index.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "name": "Life Science Lore",
+     "slug": "Life Science-lore",
+     "newLore": true,
+     "sourceRow": "99b05dab-87de-4008-826f-c8f6fe5da29b_select-skill-wayfinder-1bd2ed71-b19b-4c1f-a71b-56c488650eb7",
+     "loreChoice": false,
+     "parentEngine": "99b05dab-87de-4008-826f-c8f6fe5da29b",
+     "builderSection": "background"
+    }
+   },
+   {
+    "id": "9a3136dd-fdd7-4663-b8e4-873b0f2434aa",
+    "demiplaneEngineId": "21f006e3-8da0-495c-9099-ddf7d9e6dbe8",
+    "name": "core/selection/skill/increase/index.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "name": "Occultism",
+     "slug": "occultism",
+     "sourceRow": "99b05dab-87de-4008-826f-c8f6fe5da29b_select-skill-survival-1bd2ed71-b19b-4c1f-a71b-56c488650eb7",
+     "parentEngine": "99b05dab-87de-4008-826f-c8f6fe5da29b",
+     "builderSection": "background"
+    }
+   },
+   {
+    "id": "e86570ed-9602-414d-adb1-474064f14f28",
+    "demiplaneEngineId": "e6bb34ad-ccf7-456d-826d-c29766366af8",
+    "name": "core/selection/attribute/boost.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "bac2c658-e27d-4d74-bdd3-522ed8a83db4",
+     "name": "Wisdom",
+     "slug": "wisdom",
+     "sourceRow": "background-boosts",
+     "parentEngine": "99b05dab-87de-4008-826f-c8f6fe5da29b",
+     "builderSection": "background",
+     "selectionGroup": "background"
+    }
+   },
+   {
+    "id": "e86570ed-9602-414d-adb1-474064f14f28",
+    "demiplaneEngineId": "5b68c031-6622-4f4c-8db8-7957049bac02",
+    "name": "core/selection/attribute/boost.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "1da1e97a-ac08-4f08-9ffd-be475f1c273f",
+     "name": "Intelligence",
+     "slug": "intelligence",
+     "sourceRow": "background-boosts",
+     "parentEngine": "99b05dab-87de-4008-826f-c8f6fe5da29b",
+     "builderSection": "background",
+     "selectionGroup": "background"
+    }
+   },
+   {
+    "id": "e86570ed-9602-414d-adb1-474064f14f28",
+    "demiplaneEngineId": "9ecfbdfd-5d7f-4435-ac1e-2f3e31af4469",
+    "name": "core/selection/attribute/boost.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "ac46c918-3c38-44df-af95-227158485d08",
+     "name": "Wisdom",
+     "slug": "wisdom",
+     "sourceRow": "attribute-boosts-level-1-rm",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_attribute-boosts-level-1-rm-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class",
+     "selectionGroup": "attribute-boosts-level-1-rm"
+    }
+   },
+   {
+    "id": "3f6d7809-c188-4bc3-839e-d31f53de21fc",
+    "demiplaneEngineId": "03e46ae3-d6c0-4367-b5e2-058effeccd24",
+    "name": "tabula/spell/ricochet.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "802342ad-4b63-4f15-adf8-b5285ce9d45a",
+     "name": "Ricochet",
+     "slug": "ricochet",
+     "sourceRow": "builder-spell-section--mystic-spellcasting--0",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-spellcasting-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "selectionRank": 0,
+     "builderSection": "spells",
+     "parentSpellFeature": "mystic-spellcasting"
+    }
+   },
+   {
+    "id": "9a3136dd-fdd7-4663-b8e4-873b0f2434aa",
+    "demiplaneEngineId": "5e97753b-bfed-49c1-ac64-ebfa8f18aff6",
+    "name": "core/selection/skill/increase/index.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "name": "Arcana",
+     "slug": "arcana",
+     "sourceRow": "skill-training-mystic",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_skill-training-mystic-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "custom_sheet-center-section-collapsed",
+    "demiplaneEngineId": "d3959f2e-2e9f-4f25-bd99-f979745656db",
+    "name": "sheet-center-section-collapsed",
+    "type": "CustomDemiplaneEngine",
+    "value": 0,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "34bbe4ad-4709-45c3-b604-6e35299d4de1",
+    "demiplaneEngineId": "740ee867-371c-4f56-9375-35c6718470f9",
+    "name": "tabula/spell/shield-rm.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "37f3a4c8-e17e-4ab4-8cc2-a54c3d74ed78",
+     "name": "Shield",
+     "slug": "shield-rm",
+     "sourceRow": "builder-spell-section--mystic-spellcasting--0",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-spellcasting-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "selectionRank": 0,
+     "builderSection": "spells",
+     "parentSpellFeature": "mystic-spellcasting"
+    }
+   },
+   {
+    "id": "ca51b68b-5ff2-4051-ba74-ee20c7c1b9ad",
+    "demiplaneEngineId": "bfc48096-70a5-46a1-b136-71bd9766d303",
+    "name": "tabula/spell/eldritch-lance.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "0517612d-c183-4d07-b061-4f84bfc2fca0",
+     "name": "Eldritch Lance",
+     "slug": "eldritch-lance",
+     "sourceRow": "builder-spell-section--mystic-spellcasting--0",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-spellcasting-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "selectionRank": 0,
+     "builderSection": "spells",
+     "parentSpellFeature": "mystic-spellcasting"
+    }
+   },
+   {
+    "id": "64207258-c564-406e-99e6-d6f80f8ce5af",
+    "demiplaneEngineId": "28e38765-9d64-45de-96a8-9a6ff2653736",
+    "name": "tabula/spell/bless-rm.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "30b1ce93-0111-4606-93e1-af67d9eda048",
+     "name": "Bless",
+     "slug": "bless-rm",
+     "sourceRow": "builder-spell-section--mystic-spellcasting--1",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-spellcasting-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "selectionRank": 1,
+     "builderSection": "spells",
+     "parentSpellFeature": "mystic-spellcasting"
+    }
+   },
+   {
+    "id": "809178d5-344d-45c9-9839-e9db1dc89d87",
+    "demiplaneEngineId": "18d6a860-8f9e-4121-8e49-ad6d2a662799",
+    "name": "tabula/spell/wisp-ally.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "51151e24-33d4-4d68-8b6f-598f3f090d74",
+     "name": "Wisp Ally",
+     "slug": "wisp-ally",
+     "sourceRow": "builder-spell-section--mystic-spellcasting--1",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-spellcasting-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "selectionRank": 1,
+     "builderSection": "spells",
+     "parentSpellFeature": "mystic-spellcasting"
+    }
+   },
+   {
+    "id": "custom_character_spell-feature_mystic-spellcasting_spell-slots_rank-1_current",
+    "demiplaneEngineId": "2249ddb3-7a3b-4fb2-a81c-748088b875c8",
+    "name": "character_spell-feature_mystic-spellcasting_spell-slots_rank-1_current",
+    "type": "CustomDemiplaneEngine",
+    "value": 4,
+    "args": {
+     "id": null,
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-spellcasting-3306987c-cf82-4775-a97f-9ba1df667b74"
+    }
+   },
+   {
+    "id": "custom_character_currency_credits",
+    "demiplaneEngineId": "a964412b-8460-4a16-8cce-c5f34d19d65c",
+    "name": "character_currency_credits",
+    "type": "CustomDemiplaneEngine",
+    "value": 1241,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "2419172f-dae6-4748-b2ca-c34d4af51c05",
+    "demiplaneEngineId": "9db1d1ea-e4c8-4393-84bd-e05e129fa51f",
+    "name": "tabula/item/medkit-commercial.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "slug": "medkit-commercial"
+    }
+   },
+   {
+    "id": "custom_9db1d1ea-e4c8-4393-84bd-e05e129fa51f-is-equipped",
+    "demiplaneEngineId": "d56b0d5b-d494-4890-881e-8b4b9de97ad9",
+    "name": "9db1d1ea-e4c8-4393-84bd-e05e129fa51f-is-equipped",
+    "type": "CustomDemiplaneEngine",
+    "value": 0,
+    "args": {
+     "id": null,
+     "parentEngine": "9db1d1ea-e4c8-4393-84bd-e05e129fa51f"
+    }
+   },
+   {
+    "id": "7c6445ec-7321-4ccf-b4e0-a59209d639b7",
+    "demiplaneEngineId": "5314f2bd-9b72-43de-94bc-bc4fbb6d52eb",
+    "name": "tabula/item/comm-unit.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "slug": "comm-unit"
+    }
+   },
+   {
+    "id": "custom_character_hand_offhand_equipped-id",
+    "demiplaneEngineId": "b234b8c4-0677-4e77-a4d7-8162761573c1",
+    "name": "character_hand_offhand_equipped-id",
+    "type": "CustomDemiplaneEngine",
+    "value": "1023dc46-50e0-4b19-a1f4-1bb9232b0f1c",
+    "args": {
+     "id": null,
+     "parentEngine": "5314f2bd-9b72-43de-94bc-bc4fbb6d52eb"
+    }
+   },
+   {
+    "id": "custom_character_hand_both_equipped-id",
+    "demiplaneEngineId": "7f308108-1ce7-4779-9d67-b850a281d930",
+    "name": "character_hand_both_equipped-id",
+    "type": "CustomDemiplaneEngine",
+    "value": "na",
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "10016601-7689-4370-bf3b-eb3bbeb99a63",
+    "demiplaneEngineId": "b7094a21-5e30-40ea-bfe4-4a41df3ed2dd",
+    "name": "tabula/item/knife.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "slug": "knife"
+    }
+   },
+   {
+    "id": "7dfb8459-a729-4fa3-aa19-6b5e831d29c8",
+    "demiplaneEngineId": "cdd04542-99e6-4780-917c-253666e2924c",
+    "name": "tabula/item/explorers-canteen.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "slug": "explorers-canteen"
+    }
+   },
+   {
+    "id": "5048c13a-bf98-4e6e-820c-7705fbeba3b8",
+    "demiplaneEngineId": "1023dc46-50e0-4b19-a1f4-1bb9232b0f1c",
+    "name": "tabula/item/laser-pistol.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "slug": "laser-pistol"
+    }
+   },
+   {
+    "id": "1e9f4f8c-aa91-473b-acb5-907a422d0303",
+    "demiplaneEngineId": "ff8e47ea-1b42-4752-9974-24462af9c92d",
+    "name": "tabula/item/battery-commercial.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "slug": "battery-commercial"
+    }
+   },
+   {
+    "id": "custom_ff8e47ea-1b42-4752-9974-24462af9c92d-is-equipped",
+    "demiplaneEngineId": "6d910872-906c-429d-ba58-213b48a63857",
+    "name": "ff8e47ea-1b42-4752-9974-24462af9c92d-is-equipped",
+    "type": "CustomDemiplaneEngine",
+    "value": 0,
+    "args": {
+     "id": null,
+     "parentEngine": "ff8e47ea-1b42-4752-9974-24462af9c92d"
+    }
+   },
+   {
+    "id": "ddb7e1e6-0680-4192-9746-f81109d3304e",
+    "demiplaneEngineId": "128b22d3-b089-4236-86b2-3d105752e67b",
+    "name": "tabula/spell/guidance-rm.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "0ab46d5d-ba57-4122-afba-1357c0df06d3",
+     "name": "Guidance",
+     "slug": "guidance-rm",
+     "sourceRow": "builder-spell-section--mystic-spellcasting--0",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-spellcasting-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "selectionRank": 0,
+     "builderSection": "spells",
+     "parentSpellFeature": "mystic-spellcasting"
+    }
+   },
+   {
+    "id": "custom_character_focus_current",
+    "demiplaneEngineId": "54d15b94-b670-41fb-9b5f-937c87e8ee17",
+    "name": "character_focus_current",
+    "type": "CustomDemiplaneEngine",
+    "value": 1,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_character_currency_platinum",
+    "demiplaneEngineId": "7e90b868-fe99-4e5f-a116-ab71ef7e732f",
+    "name": "character_currency_platinum",
+    "type": "CustomDemiplaneEngine",
+    "value": 0,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_character_currency_gold",
+    "demiplaneEngineId": "887431e4-45df-4061-aa68-8660f90682df",
+    "name": "character_currency_gold",
+    "type": "CustomDemiplaneEngine",
+    "value": 0,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_character_currency_silver",
+    "demiplaneEngineId": "d1845370-ad19-470b-8de6-b7495eac8c65",
+    "name": "character_currency_silver",
+    "type": "CustomDemiplaneEngine",
+    "value": 0,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_character_currency_copper",
+    "demiplaneEngineId": "0ba960c7-6d41-43ca-8033-81a9ff6318c4",
+    "name": "character_currency_copper",
+    "type": "CustomDemiplaneEngine",
+    "value": 0,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_character_currency_upb",
+    "demiplaneEngineId": "07f5eec1-dfc4-4ae0-8787-a999c383c61d",
+    "name": "character_currency_upb",
+    "type": "CustomDemiplaneEngine",
+    "value": 0,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_value--item-magazine-current--1023dc46-50e0-4b19-a1f4-1bb9232b0f1c",
+    "demiplaneEngineId": "eb7abbb6-ae76-4be3-9f6d-055a850ec8c1",
+    "name": "value--item-magazine-current--1023dc46-50e0-4b19-a1f4-1bb9232b0f1c",
+    "type": "CustomDemiplaneEngine",
+    "value": 9,
+    "args": {
+     "id": null,
+     "parentEngine": "1023dc46-50e0-4b19-a1f4-1bb9232b0f1c"
+    }
+   },
+   {
+    "id": "custom_character_level",
+    "demiplaneEngineId": "43e93efa-1494-4061-8d8e-751135e5cb5b",
+    "name": "character_level",
+    "type": "CustomDemiplaneEngine",
+    "value": 3,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_character_name",
+    "demiplaneEngineId": "f6fc7e09-944d-45e3-bec0-496b15c3a61a",
+    "name": "character_name",
+    "type": "CustomDemiplaneEngine",
+    "value": "Cahnex",
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_character_initiative",
+    "demiplaneEngineId": "287e2949-f381-408c-94e3-17c7f4adf7ea",
+    "name": "character_initiative",
+    "type": "CustomDemiplaneEngine",
+    "value": "perception",
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "60fe37b3-0396-4ac5-a304-72638bafed2a",
+    "demiplaneEngineId": "fe588332-fbdd-465a-8c0b-82745173bc8b",
+    "name": "tabula/feat/cantrip-expansion-mystic.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "a861f34e-b1ac-4b64-b15b-1627fd6bf308",
+     "name": "Cantrip Expansion",
+     "slug": "cantrip-expansion-mystic",
+     "sourceRow": "mystic-feats-level-2",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-feats-level-2-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "1c06572a-0115-4eb5-a8f4-1f83f9e36cee",
+    "demiplaneEngineId": "b4250008-d2c4-486b-9609-2ff66aec1cff",
+    "name": "tabula/spell/reorient.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "513131ae-a1b6-4510-886b-55ab34606c7f",
+     "name": "Reorient",
+     "slug": "reorient",
+     "sourceRow": "fe588332-fbdd-465a-8c0b-82745173bc8b_select-spell-cantrip-expansion-mystic-1bd2ed71-b19b-4c1f-a71b-56c488650eb7",
+     "sourceType": "select-spell",
+     "parentEngine": "fe588332-fbdd-465a-8c0b-82745173bc8b",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "fe6da442-5a14-4543-89ad-f359f1ef2755",
+    "demiplaneEngineId": "d99558f3-3d66-4603-81b4-e3a9274f28fa",
+    "name": "tabula/spell/stumble.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "b8a057bb-0947-4190-8b76-c9c351bb0aba",
+     "name": "Stumble",
+     "slug": "stumble",
+     "sourceRow": "fe588332-fbdd-465a-8c0b-82745173bc8b_select-spell-cantrip-expansion-mystic-1bd2ed71-b19b-4c1f-a71b-56c488650eb7",
+     "sourceType": "select-spell",
+     "parentEngine": "fe588332-fbdd-465a-8c0b-82745173bc8b",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "1db59abc-0ae8-4758-9ab6-28ced9506b2a",
+    "demiplaneEngineId": "574b9722-5d30-413f-a85f-c990cf5afc10",
+    "name": "tabula/feat/unmistakable-lore-rm.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "8703da78-fe2d-4ed7-b472-0779b737d398",
+     "name": "Unmistakable Lore",
+     "slug": "unmistakable-lore-rm",
+     "sourceRow": "skill-feat-level-2-rm",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_skill-feat-level-2-rm-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "custom_character_hero-points",
+    "demiplaneEngineId": "2a014f3a-fb2b-4f47-97c2-2bc30187f3f2",
+    "name": "character_hero-points",
+    "type": "CustomDemiplaneEngine",
+    "value": 1,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "d0279a14-279f-4635-90b6-ecb79b913a2e",
+    "demiplaneEngineId": "9edbeb41-8a27-4c22-863b-e16cf063b654",
+    "name": "tabula/item/medpatch-tactical.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "f240af8b-080e-4e39-9546-18179f013a60",
+     "name": "",
+     "slug": "medpatch-tactical",
+     "sourceRow": "manual-sheet-drawer"
+    }
+   },
+   {
+    "id": "d0279a14-279f-4635-90b6-ecb79b913a2e",
+    "demiplaneEngineId": "682456f3-ff0a-4ea4-9289-57708dbea4cc",
+    "name": "tabula/item/medpatch-tactical.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "1baa828e-cd2a-4812-8049-dcf9e708d13d",
+     "name": "",
+     "slug": "medpatch-tactical",
+     "sourceRow": "manual-sheet-drawer"
+    }
+   },
+   {
+    "id": "ec53c114-38f6-4dbe-ba0b-fff1016f2eea",
+    "demiplaneEngineId": "fcbc2698-1871-47d7-a2ec-054caaddfea1",
+    "name": "tabula/item/hypopen-tactical.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "36070374-2e11-4fde-be7b-e87671ad0f8b",
+     "name": "",
+     "slug": "hypopen-tactical",
+     "sourceRow": "manual-sheet-drawer"
+    }
+   },
+   {
+    "id": "custom_edit-permission",
+    "demiplaneEngineId": "7252c87d-0c28-400d-84b2-ea83da56e321",
+    "name": "edit-permission",
+    "type": "CustomDemiplaneEngine",
+    "value": "3",
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_view-permission",
+    "demiplaneEngineId": "958f7d72-9bc4-4d1d-a6ac-7855e03e232e",
+    "name": "view-permission",
+    "type": "CustomDemiplaneEngine",
+    "value": 2,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_character_hit-points_current",
+    "demiplaneEngineId": "3ff05a40-3f30-46be-bc9b-e469d21003cb",
+    "name": "character_hit-points_current",
+    "type": "CustomDemiplaneEngine",
+    "value": 26,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "9a3136dd-fdd7-4663-b8e4-873b0f2434aa",
+    "demiplaneEngineId": "30de6744-0297-4d3c-a734-3833d5602563",
+    "name": "core/selection/skill/increase/index.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": null,
+     "name": "Medicine",
+     "slug": "medicine",
+     "sourceRow": "skill-increase-level-3-rm",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_skill-increase-level-3-rm-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "62132286-79c1-48b1-9aca-99af1476cf05",
+    "demiplaneEngineId": "df27d1b3-a8c4-436e-8c01-d298dd6115b6",
+    "name": "tabula/feat/untrained-improvisation-rm.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "c762d58c-917b-4d3e-8465-ae3c1b08c6d6",
+     "name": "Untrained Improvisation",
+     "slug": "untrained-improvisation-rm",
+     "sourceRow": "general-feat-level-3-rm",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_general-feat-level-3-rm-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "builderSection": "class"
+    }
+   },
+   {
+    "id": "b37b3f14-d753-4ff6-9cb1-140dba7af5ab",
+    "demiplaneEngineId": "94bf3091-93b9-4fce-8038-62410c4d1a7a",
+    "name": "tabula/spell/soul-surge.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "5deea9be-1036-47ce-918f-7ca7ec495426",
+     "name": "Soul Surge",
+     "slug": "soul-surge",
+     "sourceRow": "builder-spell-section--mystic-spellcasting--2",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-spellcasting-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "selectionRank": 2,
+     "builderSection": "spells",
+     "parentSpellFeature": "mystic-spellcasting"
+    }
+   },
+   {
+    "id": "9f39c77c-ac0a-4fb2-b41e-829714368333",
+    "demiplaneEngineId": "29591f36-e3ba-46db-9c39-ded8cad374fc",
+    "name": "tabula/spell/darkness-rm.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "7812fe7e-5bf5-48b8-967b-70b87e623bbb",
+     "name": "Darkness",
+     "slug": "darkness-rm",
+     "sourceRow": "builder-spell-section--mystic-spellcasting--2",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-spellcasting-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "selectionRank": 2,
+     "builderSection": "spells",
+     "parentSpellFeature": "mystic-spellcasting"
+    }
+   },
+   {
+    "id": "f79ead3c-10d9-43dc-81ab-292b47b4fd35",
+    "demiplaneEngineId": "9a336837-7226-4619-8fd7-b5fa16fcab49",
+    "name": "tabula/spell/command-rm.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "8a16f985-798e-4a34-a19f-7c62f0f2f6bc",
+     "name": "Command",
+     "slug": "command-rm",
+     "sourceRow": "builder-spell-section--mystic-spellcasting--1",
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-spellcasting-3306987c-cf82-4775-a97f-9ba1df667b74",
+     "selectionRank": 1,
+     "builderSection": "spells",
+     "parentSpellFeature": "mystic-spellcasting"
+    }
+   },
+   {
+    "id": "c9a49c01-cce6-49ec-afe9-cc4e16efdd03",
+    "demiplaneEngineId": "9164ae37-60ed-422a-b869-5c3607e1c5b8",
+    "name": "tabula/item/smoke-grenade-tactical.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "540b6b8b-e8cb-4333-9ee6-77b490b344b7",
+     "name": "",
+     "slug": "smoke-grenade-tactical",
+     "sourceRow": "manual-sheet-drawer"
+    }
+   },
+   {
+    "id": "custom_6e0d821b-b796-4838-add7-8428657e37b8--defense-prof",
+    "demiplaneEngineId": "3e56d864-d058-45ed-a17d-52143cb99238",
+    "name": "6e0d821b-b796-4838-add7-8428657e37b8--defense-prof",
+    "type": "CustomDemiplaneEngine",
+    "value": 1,
+    "args": {
+     "id": null,
+     "parentEngine": "6e0d821b-b796-4838-add7-8428657e37b8--defense-prof"
+    }
+   },
+   {
+    "id": "custom_6e0d821b-b796-4838-add7-8428657e37b8--defense-prof--overridden",
+    "demiplaneEngineId": "6629ac2c-4f1b-4698-b25f-b2fac16bf31b",
+    "name": "6e0d821b-b796-4838-add7-8428657e37b8--defense-prof--overridden",
+    "type": "CustomDemiplaneEngine",
+    "value": 1,
+    "args": {
+     "id": null,
+     "parentEngine": "6e0d821b-b796-4838-add7-8428657e37b8--defense-prof"
+    }
+   },
+   {
+    "id": "ed171ac9-4ff0-4bf1-9ea3-df9be9c0c8ec",
+    "demiplaneEngineId": "209da0e1-d75a-4604-b3f2-c856250fb9bd",
+    "name": "tabula/item/quilted-armor-sf.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "7dd5609f-952d-4d47-af98-6375ae554f27",
+     "name": "",
+     "slug": "quilted-armor-sf",
+     "sourceRow": "manual-sheet-drawer"
+    }
+   },
+   {
+    "id": "3f83339b-1b95-489a-b48c-6685bc63a716",
+    "demiplaneEngineId": "92b2175b-3a4e-4262-8737-6430242f3434",
+    "name": "tabula/item/armor-improvement-tactical.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "9052a1d9-58cd-4517-be5e-541603cde6e0",
+     "name": "",
+     "slug": "armor-improvement-tactical",
+     "sourceRow": "manual-sheet-drawer",
+     "metaItemType": "item-grade",
+     "parentEngine": "209da0e1-d75a-4604-b3f2-c856250fb9bd",
+     "parentItemID": "209da0e1-d75a-4604-b3f2-c856250fb9bd",
+     "hideFromEquipment": true
+    }
+   },
+   {
+    "id": "custom_209da0e1-d75a-4604-b3f2-c856250fb9bd-is-equipped",
+    "demiplaneEngineId": "93eb2e90-d480-4533-a401-52ff45c54f50",
+    "name": "209da0e1-d75a-4604-b3f2-c856250fb9bd-is-equipped",
+    "type": "CustomDemiplaneEngine",
+    "value": 1,
+    "args": {
+     "id": null,
+     "parentEngine": "209da0e1-d75a-4604-b3f2-c856250fb9bd"
+    }
+   },
+   {
+    "id": "ecd03742-59de-42df-81ce-a46214e84a41",
+    "demiplaneEngineId": "a4d573c0-5210-4acf-ad38-defe186f3f6e",
+    "name": "tabula/item/medpatch-commercial.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "6e347cd9-932a-4283-b431-6fc221a64ae3",
+     "name": "",
+     "slug": "medpatch-commercial",
+     "sourceRow": "manual-sheet-drawer"
+    }
+   },
+   {
+    "id": "ecd03742-59de-42df-81ce-a46214e84a41",
+    "demiplaneEngineId": "fb952ae9-d00a-4a2e-a995-7ad380d8b150",
+    "name": "tabula/item/medpatch-commercial.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "8423bbc0-e1e0-472a-9b1a-1feea9b12de7",
+     "name": "",
+     "slug": "medpatch-commercial",
+     "sourceRow": "manual-sheet-drawer"
+    }
+   },
+   {
+    "id": "custom_character_spell-feature_mystic-spellcasting_spell-slots_rank-2_current",
+    "demiplaneEngineId": "5ee64c1e-870a-43fd-be95-d0e31101533c",
+    "name": "character_spell-feature_mystic-spellcasting_spell-slots_rank-2_current",
+    "type": "CustomDemiplaneEngine",
+    "value": 3,
+    "args": {
+     "id": null,
+     "parentEngine": "0a53cb5b-7e07-4555-b668-0fc133abe76d_8e7d23f1-e804-4b97-aaf5-2609f3273745_mystic-spellcasting-3306987c-cf82-4775-a97f-9ba1df667b74"
+    }
+   },
+   {
+    "id": "custom_character_other-items-freetext",
+    "demiplaneEngineId": "8b6d88d2-c842-4435-b6d1-e80470de33d4",
+    "name": "character_other-items-freetext",
+    "type": "CustomDemiplaneEngine",
+    "value": "[climbing kit, commercial]",
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "custom_exp",
+    "demiplaneEngineId": "309318e3-b2e5-4d03-9629-07cc57b0fa5f",
+    "name": "exp",
+    "type": "CustomDemiplaneEngine",
+    "value": 785,
+    "args": {
+     "id": null
+    }
+   },
+   {
+    "id": "e9dca75f-c071-4a24-b670-39cefed31193",
+    "demiplaneEngineId": "98414fc4-dbdf-43c2-8d26-6605317a2b26",
+    "name": "tabula/item/regenerative-rune-splice.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "5b1d86c9-0c79-429f-9d53-d94247e09285",
+     "name": "",
+     "slug": "regenerative-rune-splice",
+     "sourceRow": "manual-sheet-drawer"
+    }
+   },
+   {
+    "id": "custom_98414fc4-dbdf-43c2-8d26-6605317a2b26-is-equipped",
+    "demiplaneEngineId": "41611d80-07d0-42d7-a198-8455891f8e07",
+    "name": "98414fc4-dbdf-43c2-8d26-6605317a2b26-is-equipped",
+    "type": "CustomDemiplaneEngine",
+    "value": 1,
+    "args": {
+     "id": null,
+     "parentEngine": "98414fc4-dbdf-43c2-8d26-6605317a2b26"
+    }
+   },
+   {
+    "id": "ce356ed6-9f36-4dd4-8e74-bf358a53c20b",
+    "demiplaneEngineId": "51d04595-8929-4906-93ff-ef3058ec28c1",
+    "name": "tabula/item/ultralight-wings-tactical.eng",
+    "type": "DemiplaneEngine",
+    "args": {
+     "id": "5a7832e3-293f-422d-bee2-5df29523d07c",
+     "name": "",
+     "slug": "ultralight-wings-tactical",
+     "sourceRow": "manual-sheet-drawer"
+    }
+   }
+  ]
+ }
+}
