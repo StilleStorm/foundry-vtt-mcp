@@ -11,14 +11,14 @@ const record = JSON.parse(
 const url = `https://app.demiplane.com/nexus/starfinder2e/character-sheet/${record.uuid}`;
 const page = `<script>self.__next_f.push([1,${JSON.stringify(`1:${JSON.stringify(record)}`)}])</script>`;
 
-const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 function setup(queryResult: unknown = { actor: { id: 'a1', name: 'Cahnex' }, unresolved: [] }) {
   const query = vi.fn(async () => queryResult);
   const logger: any = { child: () => logger, info: vi.fn(), debug: vi.fn(), error: vi.fn() };
   const fetchImpl = vi.fn(async (target: string) =>
     target.endsWith('.png')
-      ? new Response(png, { status: 200, headers: { 'content-type': 'image/png' } })
+      ? new Response(png, { status: 200, headers: { 'content-type': 'application/octet-stream' } })
       : new Response(page, { status: 200 })
   );
   const tools = new Sf2eImportDemiplaneTools({

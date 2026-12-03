@@ -448,7 +448,26 @@ const PORTRAIT_HOSTS = [
   /^demiplane-prod-app-avatar\.s3\.[a-z0-9-]+\.amazonaws\.com$/,
   /(^|\.)demiplane\.com$/,
 ];
-const PORTRAIT_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+/**
+ * Image type from the file's first bytes. Demiplane's image host labels uploads as
+ * application/octet-stream, so the Content-Type header cannot be trusted either way.
+ */
+export function sniffImageType(bytes: Uint8Array): string | null {
+  const starts = (...sig: number[]) => sig.every((b, i) => bytes[i] === b);
+  if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return 'image/png';
+  if (starts(0xff, 0xd8, 0xff)) return 'image/jpeg';
+  if (starts(0x47, 0x49, 0x46, 0x38)) return 'image/gif';
+  if (
+    starts(0x52, 0x49, 0x46, 0x46) &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return 'image/webp';
+  }
+  return null;
+}
 export const MAX_PORTRAIT_BYTES = 8 * 1024 * 1024;
 
 /** Download a character portrait from Demiplane as base64, with type and size checks. */
@@ -462,13 +481,13 @@ export async function fetchDemiplanePortrait(
   }
   const response = await fetchImpl(parsed.toString(), { redirect: 'error' });
   if (!response.ok) throw new Error(`Portrait download failed: HTTP ${response.status}`);
-  const mimeType = (response.headers.get('content-type') ?? '').split(';')[0]?.trim() ?? '';
-  if (!PORTRAIT_TYPES.includes(mimeType)) {
-    throw new Error(`Portrait is not a supported image (${mimeType || 'unknown type'})`);
-  }
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.length > MAX_PORTRAIT_BYTES) {
     throw new Error(`Portrait is larger than ${MAX_PORTRAIT_BYTES / 1024 / 1024} MB`);
+  }
+  const mimeType = sniffImageType(bytes);
+  if (!mimeType) {
+    throw new Error('Portrait is not a PNG, JPEG, GIF or WebP image');
   }
   return { data: bytes.toString('base64'), mimeType };
 }

@@ -11,6 +11,7 @@ import {
   extractDemiplaneCharacter,
   fetchDemiplaneCharacter,
   fetchDemiplanePortrait,
+  sniffImageType,
   parseDemiplaneUrl,
   planFromDemiplane,
   type DemiplaneCharacterRecord,
@@ -147,19 +148,20 @@ describe('planFromDemiplane', () => {
 });
 
 describe('fetchDemiplanePortrait', () => {
-  const image = (type: string) =>
-    vi.fn(async () => new Response(Buffer.from('img'), { headers: { 'content-type': type } }));
-
-  it('downloads an image from the Demiplane avatar host', async () => {
-    const result = await fetchDemiplanePortrait(
-      record.avatar_url as string,
-      image('image/png') as any
+  const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  // Demiplane's image host sends uploads as application/octet-stream.
+  const serve = (bytes: Buffer) =>
+    vi.fn(
+      async () => new Response(bytes, { headers: { 'content-type': 'application/octet-stream' } })
     );
-    expect(result).toEqual({ data: Buffer.from('img').toString('base64'), mimeType: 'image/png' });
+
+  it('downloads an image from the Demiplane avatar host, typed by its bytes', async () => {
+    const result = await fetchDemiplanePortrait(record.avatar_url as string, serve(PNG) as any);
+    expect(result).toEqual({ data: PNG.toString('base64'), mimeType: 'image/png' });
   });
 
   it('refuses other hosts and non-images', async () => {
-    const fetchImpl = image('image/png');
+    const fetchImpl = serve(PNG);
     await expect(
       fetchDemiplanePortrait('https://example.com/a.png', fetchImpl as any)
     ).rejects.toThrow(/not on a Demiplane image host/);
@@ -168,7 +170,16 @@ describe('fetchDemiplanePortrait', () => {
     ).rejects.toThrow(/not on a Demiplane image host/);
     expect(fetchImpl).not.toHaveBeenCalled();
     await expect(
-      fetchDemiplanePortrait(record.avatar_url as string, image('text/html') as any)
-    ).rejects.toThrow(/not a supported image/);
+      fetchDemiplanePortrait(record.avatar_url as string, serve(Buffer.from('<html>')) as any)
+    ).rejects.toThrow(/not a PNG, JPEG, GIF or WebP/);
+  });
+});
+
+describe('sniffImageType', () => {
+  it('recognises the supported formats', () => {
+    expect(sniffImageType(Buffer.from([0xff, 0xd8, 0xff, 0xe0]))).toBe('image/jpeg');
+    expect(sniffImageType(Buffer.from('GIF89a'))).toBe('image/gif');
+    expect(sniffImageType(Buffer.from('RIFF\0\0\0\0WEBPVP8 '))).toBe('image/webp');
+    expect(sniffImageType(Buffer.from('RIFF\0\0\0\0WAVEfmt '))).toBeNull();
   });
 });
