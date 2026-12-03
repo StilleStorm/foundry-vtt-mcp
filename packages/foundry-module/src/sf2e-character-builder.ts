@@ -22,6 +22,8 @@ export interface Sf2eBuildPlanFeat {
   name?: string;
   group: string | null;
   level: number | null;
+  /** Answers to the feat's own choices, in order (e.g. the skill for Assurance). */
+  choices?: string[];
 }
 
 export interface Sf2eBuildPlanSpell {
@@ -296,6 +298,23 @@ export class Sf2eCharacterBuilder {
     return unanswered;
   }
 
+  /**
+   * Answer a feat's own open choices from a config list (skills, attributes...) with the
+   * picks recorded on the sheet, in order. Choices filtered by item tags are left to
+   * answerChoices.
+   */
+  static applyPicks(source: any, picks: string[] | undefined): void {
+    if (!picks?.length) return;
+    const queue = [...picks];
+    for (const rule of source.system?.rules ?? []) {
+      if (rule.key !== 'ChoiceSet' || rule.selection !== undefined) continue;
+      if (typeof rule.choices?.config !== 'string') continue;
+      const pick = queue.shift();
+      if (pick === undefined) break;
+      rule.selection = pick;
+    }
+  }
+
   /** Create items one batch at a time, skipping (and reporting) any that would prompt. */
   private async createItems(actor: any, sources: any[], answers: IndexEntry[]): Promise<any[]> {
     const ready: any[] = [];
@@ -392,9 +411,13 @@ export class Sf2eCharacterBuilder {
     if (this.options.dryRun || !actor) {
       // Report the questions the build would hit, without creating anything.
       const sources: any[] = [];
+      const picks = new Map<IndexEntry | null, string[] | undefined>(
+        feats.map(f => [f.entry, f.plan.choices])
+      );
       for (const entry of [...Object.values(abc), ...feats.map(f => f.entry)]) {
         const source = entry ? await this.getSource(entry.uuid) : null;
         if (!source) continue;
+        Sf2eCharacterBuilder.applyPicks(source, picks.get(entry));
         sources.push(source, ...(await this.grantedFeatures(source.system?.items ?? {}, null)));
       }
       await this.createItems(null, sources, answers);
@@ -437,7 +460,16 @@ export class Sf2eCharacterBuilder {
       await this.createAbc(actor, abc.background, answers, plan.boosts.background);
     if (abc.class) await this.createAbc(actor, abc.class, answers);
 
-    // 3. Feats in their slots (skip ones a feature already granted).
+    // 3. Skill training, before feats: some feats only accept a trained skill (Assurance).
+    const skillKeys = new Set(Object.keys((CONFIG as any).PF2E?.skills ?? {}));
+    const skillUpdate: Record<string, number> = {};
+    for (const [skill, steps] of Object.entries(plan.skillSteps)) {
+      if (skillKeys.has(skill)) skillUpdate[`system.skills.${skill}.rank`] = Math.min(4, steps);
+      else this.report.unresolved.push({ kind: 'skill', slug: skill });
+    }
+    if (Object.keys(skillUpdate).length > 0) await actor.update(skillUpdate, { render: false });
+
+    // 4. Feats in their slots (skip ones a feature already granted).
     const have = (uuid: string) =>
       Array.from(actor.items as any[]).some(
         i => i._stats?.compendiumSource === uuid || i.sourceId === uuid
@@ -454,18 +486,12 @@ export class Sf2eCharacterBuilder {
         source.system.location = `${feat.group}-${feat.level}`;
         source.system.level = { ...source.system.level, taken: feat.level };
       }
+      Sf2eCharacterBuilder.applyPicks(source, feat.choices);
       featSources.push(source);
     }
     await this.createItems(actor, featSources, answers);
 
-    // 4. Skills and lores.
-    const skillKeys = new Set(Object.keys((CONFIG as any).PF2E?.skills ?? {}));
-    const skillUpdate: Record<string, number> = {};
-    for (const [skill, steps] of Object.entries(plan.skillSteps)) {
-      if (skillKeys.has(skill)) skillUpdate[`system.skills.${skill}.rank`] = Math.min(4, steps);
-      else this.report.unresolved.push({ kind: 'skill', slug: skill });
-    }
-    if (Object.keys(skillUpdate).length > 0) await actor.update(skillUpdate, { render: false });
+    // 5. Lores, after feats: Additional Lore adds some.
     const lores: any[] = [];
     for (const [name, steps] of Object.entries(plan.loreSteps)) {
       const existing = Array.from(actor.items as any[]).find(
@@ -492,10 +518,10 @@ export class Sf2eCharacterBuilder {
     }
     if (lores.length > 0) await actor.createEmbeddedDocuments('Item', lores, { render: false });
 
-    // 5. Spellcasting.
+    // 6. Spellcasting.
     await this.buildSpellcasting(actor, spells);
 
-    // 6. Equipment.
+    // 7. Equipment.
     const itemSources: any[] = [];
     for (const { plan: item, entry } of items) {
       const source = await this.getSource(entry.uuid);

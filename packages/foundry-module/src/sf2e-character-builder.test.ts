@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { assignBoosts, slugCandidates, sluggify } from './sf2e-character-builder.js';
+import {
+  Sf2eCharacterBuilder,
+  assignBoosts,
+  slugCandidates,
+  sluggify,
+} from './sf2e-character-builder.js';
 
 describe('sluggify', () => {
   it('matches PF2e slugs for names with apostrophes and punctuation', () => {
@@ -41,5 +46,33 @@ describe('assignBoosts', () => {
 
   it('leaves a slot open when no chosen attribute fits', () => {
     expect(assignBoosts({ '0': { value: ['con', 'wis'] } }, ['str'])).toEqual({});
+  });
+});
+
+describe('Sf2eCharacterBuilder.applyPicks', () => {
+  it("answers a feat's own choices from a config list, in order", () => {
+    const source = {
+      system: {
+        rules: [
+          { key: 'ChoiceSet', flag: 'assurance', choices: { config: 'skills' } },
+          { key: 'ChoiceSet', flag: 'feature', choices: { filter: ['item:tag:x'] } },
+          { key: 'ChoiceSet', flag: 'done', choices: { config: 'skills' }, selection: 'arcana' },
+          { key: 'SubstituteRoll' },
+        ],
+      },
+    };
+    Sf2eCharacterBuilder.applyPicks(source, ['medicine']);
+    expect(source.system.rules.map((r: any) => r.selection)).toEqual([
+      'medicine',
+      undefined,
+      'arcana',
+      undefined,
+    ]);
+  });
+
+  it('leaves choices open without picks', () => {
+    const source = { system: { rules: [{ key: 'ChoiceSet', choices: { config: 'skills' } }] } };
+    Sf2eCharacterBuilder.applyPicks(source, undefined);
+    expect((source.system.rules[0] as any).selection).toBeUndefined();
   });
 });

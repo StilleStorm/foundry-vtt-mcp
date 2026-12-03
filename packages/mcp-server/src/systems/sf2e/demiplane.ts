@@ -56,6 +56,8 @@ export interface PlannedFeat {
   /** Feat group of the slot it was taken in: ancestry, class, skill, general or archetype. */
   group: string | null;
   level: number | null;
+  /** Answers to the feat's own choices, in order (e.g. the skill for Assurance). */
+  choices?: string[];
 }
 
 export interface PlannedSpell {
@@ -304,6 +306,9 @@ export function planFromDemiplane(
   }
 
   const itemsByEngine = new Map<string, PlannedItem>();
+  const featsByEngine = new Map<string, PlannedFeat>();
+  // Choices made inside a feat (Assurance's skill), linked to the feat by parentEngine.
+  const featPicks: { parent: string; value: string; label: string }[] = [];
   const gradeUpgrades: { parent: string; grade: string }[] = [];
 
   for (const e of engines) {
@@ -335,6 +340,14 @@ export function planFromDemiplane(
       continue;
     }
 
+    if (e.name === 'core/selection/skill/custom-selection/index.eng') {
+      const value = String(args.skill ?? args.slug ?? '').toLowerCase();
+      if (args.parentEngine && value) {
+        featPicks.push({ parent: String(args.parentEngine), value, label: String(args.name) });
+      } else plan.ignored.push(`${e.name} (${String(args.name)})`);
+      continue;
+    }
+
     const k = engineKind(e.name);
     if (!k) {
       if (e.name !== 'core/character.eng') plan.ignored.push(e.name);
@@ -358,7 +371,9 @@ export function planFromDemiplane(
         break;
       case 'feat': {
         const slot = featSlot(args.sourceRow as string | undefined, plan.class);
-        plan.feats.push({ slug: k.slug, name: String(args.name ?? k.slug), ...slot });
+        const feat: PlannedFeat = { slug: k.slug, name: String(args.name ?? k.slug), ...slot };
+        plan.feats.push(feat);
+        if (e.demiplaneEngineId) featsByEngine.set(e.demiplaneEngineId, feat);
         break;
       }
       case 'spell': {
@@ -422,6 +437,11 @@ export function planFromDemiplane(
       const n = toNumber(value);
       if (n !== null) (plan.spellSlots[slots[1]] ??= {})[slots[2]] = n;
     }
+  }
+  for (const pick of featPicks) {
+    const feat = featsByEngine.get(pick.parent);
+    if (feat) (feat.choices ??= []).push(pick.value);
+    else plan.ignored.push(`choice "${pick.label}" for an unknown feat`);
   }
   for (const upgrade of gradeUpgrades) {
     const item = itemsByEngine.get(upgrade.parent);
