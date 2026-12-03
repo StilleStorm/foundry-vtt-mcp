@@ -58,6 +58,8 @@ export class QueryHandlers {
     // Phase 2 & 3: Write operation queries
     CONFIG.queries[`${modulePrefix}.createActorFromCompendium`] =
       this.handleCreateActorFromCompendium.bind(this);
+    CONFIG.queries[`${modulePrefix}.sf2e-build-character`] =
+      this.handleSf2eBuildCharacter.bind(this);
     CONFIG.queries[`${modulePrefix}.createActorFromData`] =
       this.handleCreateActorFromData.bind(this);
     CONFIG.queries[`${modulePrefix}.getCompendiumDocumentFull`] =
@@ -1142,6 +1144,23 @@ export class QueryHandlers {
         `Failed to switch scene: ${error instanceof Error ? error.message : 'Unknown error'}`
       );
     }
+  }
+
+  private async handleSf2eBuildCharacter(data: {
+    plan: any;
+    actorIdentifier?: string;
+    replace?: boolean;
+    dryRun?: boolean;
+    folder?: string;
+  }): Promise<any> {
+    const gmCheck = this.validateGMAccess();
+    if (!gmCheck.allowed) {
+      return { error: 'Access denied', success: false };
+    }
+    if (!data?.plan || typeof data.plan !== 'object') {
+      throw new Error('plan object is required');
+    }
+    return await this.dataAccess.sf2eBuildCharacter(data);
   }
 
   private async handleCreateActorFromData(data: {

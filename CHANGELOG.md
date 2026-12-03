@@ -1,5 +1,9 @@
 ## Unreleased
 
+### New Features
+
+- **Starfinder 2e character import from Demiplane** — `sf2e-import-demiplane-character` reads a shared Demiplane character-sheet link (no login needed) and builds the character from the sf2e compendiums: ancestry, heritage, background, class and its choices, attribute boosts, skill training and lores, feats in their slots, spellcasting with spells and slots, equipment with grade and equipped/implanted state, credits, XP and current HP. Choice prompts such as the mystic's Connection are answered from the sheet; a choice the sheet does not answer is reported instead of opening a dialog. Fills an existing empty character or creates a new one, has a `dry_run` mode, and returns the computed AC, HP, saves, Perception, skills and spell DC for comparison with the sheet. The Foundry side is a generic sf2e build-plan builder (`sf2e-build-character` query). Unofficial: Demiplane does not document its page format. Starfinder 2e worlds only.
+
 ### Internal
 
 - **`formatItemDetails` adapter hook** (#133) — a system adapter can add system-specific fields to each item in `get-character`, such as skill ratings or weapon damage, so callers don't need a `get-character-entity` call per item. No built-in adapter uses it yet. An item's own id, name and type can't be overwritten, and an adapter error only drops that item's extra fields.

@@ -1,0 +1,59 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { Sf2eImportDemiplaneTools } from './import-demiplane.js';
+
+const record = JSON.parse(
+  readFileSync(
+    new URL('../../systems/sf2e/fixtures/demiplane-sf2e-mystic.json', import.meta.url),
+    'utf8'
+  )
+);
+const url = `https://app.demiplane.com/nexus/starfinder2e/character-sheet/${record.uuid}`;
+const page = `<script>self.__next_f.push([1,${JSON.stringify(`1:${JSON.stringify(record)}`)}])</script>`;
+
+function setup(queryResult: unknown = { actor: { id: 'a1', name: 'Cahnex' }, unresolved: [] }) {
+  const query = vi.fn(async () => queryResult);
+  const logger: any = { child: () => logger, info: vi.fn(), debug: vi.fn(), error: vi.fn() };
+  const fetchImpl = vi.fn(async () => new Response(page, { status: 200 }));
+  const tools = new Sf2eImportDemiplaneTools({
+    foundryClient: { query } as any,
+    logger,
+    fetchImpl: fetchImpl as any,
+  });
+  return { tools, query, fetchImpl };
+}
+
+describe('sf2e-import-demiplane-character', () => {
+  it('sends the build plan to Foundry and passes the report back', async () => {
+    const { tools, query } = setup();
+    const result = await tools.handleImportDemiplaneCharacter({
+      url,
+      actor: 'Mikołaj',
+      dry_run: true,
+    });
+
+    const [name, payload] = query.mock.calls[0] as unknown as [string, any];
+    expect(name).toBe('foundry-mcp-bridge.sf2e-build-character');
+    expect(payload).toMatchObject({ actorIdentifier: 'Mikołaj', dryRun: true, replace: false });
+    expect(payload.plan).toMatchObject({ name: 'Cahnex', class: 'mystic', level: 3 });
+    expect(result).toMatchObject({
+      character: { name: 'Cahnex', level: 3, class: 'mystic', ancestry: 'pahtra' },
+      actor: { id: 'a1' },
+      freeTextItems: '[climbing kit, commercial]',
+    });
+  });
+
+  it('rejects unknown arguments and non-Demiplane links before any request', async () => {
+    const { tools, fetchImpl } = setup();
+    await expect(tools.handleImportDemiplaneCharacter({ url, bogus: 1 })).rejects.toThrow();
+    await expect(
+      tools.handleImportDemiplaneCharacter({ url: 'https://example.com/x' })
+    ).rejects.toThrow(/Demiplane/);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('surfaces a Foundry-side refusal', async () => {
+    const { tools } = setup({ error: 'Access denied', success: false });
+    await expect(tools.handleImportDemiplaneCharacter({ url })).rejects.toThrow(/Access denied/);
+  });
+});

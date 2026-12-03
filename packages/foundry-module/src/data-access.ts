@@ -1,6 +1,11 @@
 import { MODULE_ID, ERROR_MESSAGES, TOKEN_DISPOSITIONS } from './constants.js';
 import { permissionManager } from './permissions.js';
 import { transactionManager } from './transaction-manager.js';
+import {
+  Sf2eCharacterBuilder,
+  type Sf2eBuildPlan,
+  type Sf2eBuildReport,
+} from './sf2e-character-builder.js';
 
 // The same five characters foundry.utils.escapeHTML replaces in v14, kept local because
 // that helper isn't confirmed in v13, this module's minimum.
@@ -5107,6 +5112,96 @@ export class FoundryDataAccess {
       this.auditLog(
         'createActorFromData',
         request,
+        'failure',
+        error instanceof Error ? error.message : 'Unknown error'
+      );
+      throw error;
+    }
+  }
+
+  /**
+   * Starfinder 2e: build a character from a build plan (see sf2e-character-builder.ts).
+   * Fills an existing, still empty character actor (exact id or name), or creates a new
+   * one. With dryRun nothing is written: the report lists what would be matched and
+   * which choices could not be answered.
+   */
+  async sf2eBuildCharacter(request: {
+    plan: Sf2eBuildPlan;
+    actorIdentifier?: string;
+    replace?: boolean;
+    dryRun?: boolean;
+    folder?: string;
+  }): Promise<Sf2eBuildReport> {
+    this.validateFoundryState();
+    if ((game as any).system?.id !== 'sf2e') {
+      throw new Error(
+        `Starfinder 2e character builds need the sf2e system (active: ${(game as any).system?.id})`
+      );
+    }
+    const permissionCheck = permissionManager.checkWritePermission('createActor', { quantity: 1 });
+    if (!permissionCheck.allowed) {
+      throw new Error(`${ERROR_MESSAGES.ACCESS_DENIED}: ${permissionCheck.reason}`);
+    }
+    permissionManager.auditPermissionCheck('createActor', permissionCheck, {
+      name: request.plan?.name,
+      actorIdentifier: request.actorIdentifier,
+    });
+
+    const dryRun = request.dryRun === true;
+    let actor: any = null;
+    if (request.actorIdentifier) {
+      // Exact match only: filling the wrong actor would overwrite someone's character.
+      actor =
+        (game.actors as any)?.get(request.actorIdentifier) ??
+        (game.actors as any)?.getName(request.actorIdentifier) ??
+        null;
+      if (!actor) throw new Error(`No actor with id or exact name "${request.actorIdentifier}"`);
+      if (actor.type !== 'character')
+        throw new Error(`${actor.name} is a ${actor.type}, not a character`);
+      const built = Array.from<any>(actor.items).filter(i =>
+        ['ancestry', 'background', 'class', 'heritage'].includes(i.type)
+      );
+      if (built.length > 0 && !request.replace) {
+        throw new Error(
+          `${actor.name} already has ${built.map(i => i.name).join(', ')}. Pass replace to clear its items and rebuild.`
+        );
+      }
+    }
+
+    const builder = new Sf2eCharacterBuilder(request.plan, { dryRun });
+    if (dryRun) return builder.build(actor);
+
+    try {
+      if (actor && request.replace && actor.items.size > 0) {
+        await actor.deleteEmbeddedDocuments(
+          'Item',
+          Array.from<any>(actor.items).map(i => i.id),
+          { render: false }
+        );
+      }
+      if (!actor) {
+        const folder = await this.getOrCreateFolder(
+          request.folder || 'Foundry MCP Imported Actors',
+          'Actor'
+        );
+        actor = await Actor.create({
+          name: request.plan.name,
+          type: 'character',
+          ...(folder ? { folder } : {}),
+        } as any);
+        if (!actor) throw new Error(`Failed to create actor "${request.plan.name}"`);
+      }
+      const report = await builder.build(actor);
+      this.auditLog(
+        'sf2eBuildCharacter',
+        { actorId: actor.id, name: request.plan.name },
+        'success'
+      );
+      return report;
+    } catch (error) {
+      this.auditLog(
+        'sf2eBuildCharacter',
+        { actorId: actor?.id, name: request.plan?.name },
         'failure',
         error instanceof Error ? error.message : 'Unknown error'
       );
