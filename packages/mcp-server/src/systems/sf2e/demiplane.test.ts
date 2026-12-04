@@ -220,6 +220,75 @@ describe('planFromDemiplane: sheet state and gear', () => {
   });
 });
 
+describe('planFromDemiplane: class and generic choices', () => {
+  // Engine shapes from an envoy sheet: the class's own skill pick, Predatory's claw/jaws
+  // pick (a generic choice under the feat), and a grade upgrade not attached to any item.
+  const skill = (slug: string, sourceRow: string) => ({
+    id: `s-${slug}`,
+    name: 'core/selection/skill/increase/index.eng',
+    type: 'DemiplaneEngine',
+    args: { id: null, name: slug, slug, sourceRow },
+  });
+  const choices: DemiplaneCharacterRecord = {
+    id: 1,
+    uuid: ID,
+    name: 'Test',
+    level: 1,
+    data: {
+      engines: [
+        { id: 'c', name: 'tabula/class/envoy.eng', type: 'DemiplaneEngine', args: { id: null } },
+        skill(
+          'diplomacy',
+          'cls_x_initial-proficiencies-envoy-y_select-skill-initial-proficiencies-envoy-z'
+        ),
+        skill('deception', 'skill-training-envoy'),
+        {
+          id: 'f',
+          demiplaneEngineId: 'pred',
+          name: 'tabula/feat/predatory.eng',
+          type: 'DemiplaneEngine',
+          args: { id: null, name: 'Predatory', slug: 'predatory', sourceRow: 'ancestry-feats' },
+        },
+        {
+          id: 'g',
+          name: 'shared/selection/generic-choice/index.eng',
+          type: 'DemiplaneEngine',
+          args: {
+            id: null,
+            name: 'Claws',
+            slug: 'predatory-selection-claw',
+            choiceID: 'predatory-selection',
+            parentEngine: 'pred',
+          },
+        },
+        {
+          id: 'u',
+          name: 'tabula/item/armor-improvement-tactical.eng',
+          type: 'DemiplaneEngine',
+          args: { id: null, slug: 'armor-improvement-tactical' },
+        },
+      ],
+    },
+  } as unknown as DemiplaneCharacterRecord;
+  const plan = planFromDemiplane(choices, source);
+
+  it("records the class's own skill pick, still counting it as training", () => {
+    expect(plan.classChoices).toEqual(['diplomacy']);
+    expect(plan.skillSteps).toEqual({ diplomacy: 1, deception: 1 });
+  });
+
+  it('gives a generic choice to its feat as the bare value', () => {
+    expect(plan.feats[0]).toMatchObject({ slug: 'predatory', choices: ['claw'] });
+  });
+
+  it('reports a grade upgrade not attached to an item instead of planning it', () => {
+    expect(plan.items).toEqual([]);
+    expect(plan.ignored).toEqual([
+      'grade upgrade "armor-improvement-tactical" not attached to any item',
+    ]);
+  });
+});
+
 describe('fetchDemiplanePortrait', () => {
   const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
   // Demiplane's image host sends uploads as application/octet-stream.
