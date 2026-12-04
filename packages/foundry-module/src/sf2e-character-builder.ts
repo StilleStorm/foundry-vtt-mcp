@@ -55,6 +55,8 @@ export interface Sf2eBuildPlan {
   background: string | null;
   class: string | null;
   classFeatureChoices?: string[];
+  /** Answers to the class item's own choices (e.g. the envoy's initial skill). */
+  classChoices?: string[];
   boosts: { ancestry: string[]; background: string[]; levels: Record<string, string[]> };
   skillSteps: Record<string, number>;
   loreSteps: Record<string, number>;
@@ -312,15 +314,22 @@ export class Sf2eCharacterBuilder {
   }
 
   /**
-   * Answer a feat's own open choices from a config list (skills, attributes...) with the
-   * picks recorded on the sheet, in order. Choices filtered by item tags are left to
-   * answerChoices.
+   * Answer an item's own open choices with the picks recorded on the sheet: a choice from
+   * a config list (skills, attributes...) takes the next pick in order; a choice from an
+   * inline list (Predatory: claw or jaws) takes the first pick that is one of its values.
+   * Choices filtered by item tags are left to answerChoices.
    */
   static applyPicks(source: any, picks: string[] | undefined): void {
     if (!picks?.length) return;
     const queue = [...picks];
     for (const rule of source.system?.rules ?? []) {
       if (rule.key !== 'ChoiceSet' || rule.selection !== undefined) continue;
+      if (Array.isArray(rule.choices)) {
+        const values = rule.choices.map((c: any) => c?.value).filter((v: any) => v != null);
+        const at = queue.findIndex(p => values.includes(p));
+        if (at >= 0) rule.selection = queue.splice(at, 1)[0];
+        continue;
+      }
       if (typeof rule.choices?.config !== 'string') continue;
       const pick = queue.shift();
       if (pick === undefined) break;
@@ -349,10 +358,12 @@ export class Sf2eCharacterBuilder {
     actor: any,
     entry: IndexEntry,
     answers: IndexEntry[],
-    boosts?: string[]
+    boosts?: string[],
+    picks?: string[]
   ): Promise<void> {
     const source = await this.getSource(entry.uuid);
     if (!source) return;
+    Sf2eCharacterBuilder.applyPicks(source, picks);
     if (boosts && source.system?.boosts) {
       for (const [key, attr] of Object.entries(assignBoosts(source.system.boosts, boosts))) {
         source.system.boosts[key].selected = attr;
@@ -427,6 +438,7 @@ export class Sf2eCharacterBuilder {
       const picks = new Map<IndexEntry | null, string[] | undefined>(
         feats.map(f => [f.entry, f.plan.choices])
       );
+      if (abc.class) picks.set(abc.class, plan.classChoices);
       for (const entry of [...Object.values(abc), ...feats.map(f => f.entry)]) {
         const source = entry ? await this.getSource(entry.uuid) : null;
         if (!source) continue;
@@ -471,7 +483,7 @@ export class Sf2eCharacterBuilder {
     if (abc.heritage) await this.createAbc(actor, abc.heritage, answers);
     if (abc.background)
       await this.createAbc(actor, abc.background, answers, plan.boosts.background);
-    if (abc.class) await this.createAbc(actor, abc.class, answers);
+    if (abc.class) await this.createAbc(actor, abc.class, answers, undefined, plan.classChoices);
 
     // 3. Skill training, before feats: some feats only accept a trained skill (Assurance).
     const skillKeys = new Set(Object.keys((CONFIG as any).PF2E?.skills ?? {}));

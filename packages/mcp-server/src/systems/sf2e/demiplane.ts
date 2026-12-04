@@ -95,6 +95,8 @@ export interface Sf2eBuildPlan {
   class: string | null;
   /** Class features chosen in the builder (e.g. a mystic connection). Used to answer choice prompts. */
   classFeatureChoices: string[];
+  /** Answers to the class item's own choices (e.g. the envoy's initial skill). */
+  classChoices: string[];
   boosts: {
     /** Free ancestry boosts chosen in the builder (fixed ones come from the ancestry). */
     ancestry: string[];
@@ -286,6 +288,7 @@ export function planFromDemiplane(
     background: null,
     class: null,
     classFeatureChoices: [],
+    classChoices: [],
     boosts: { ancestry: [], background: [], levels: {} },
     skillSteps: {},
     loreSteps: {},
@@ -336,7 +339,24 @@ export function planFromDemiplane(
       else {
         const slug = String(args.slug ?? name).toLowerCase();
         plan.skillSteps[slug] = (plan.skillSteps[slug] ?? 0) + 1;
+        // The class's own skill choice (e.g. envoy: Deception, Diplomacy or Intimidation)
+        // also answers the class item's ChoiceSet.
+        if (/initial-proficiencies-.*select-skill/.test(String(args.sourceRow ?? ''))) {
+          plan.classChoices.push(slug);
+        }
       }
+      continue;
+    }
+
+    if (e.name === 'shared/selection/generic-choice/index.eng') {
+      // A choice inside a feat (Predatory: claw or jaws). The slug is "<choiceID>-<value>".
+      const slug = String(args.slug ?? '');
+      const choiceId = String(args.choiceID ?? '');
+      const value =
+        choiceId && slug.startsWith(`${choiceId}-`) ? slug.slice(choiceId.length + 1) : slug;
+      if (args.parentEngine && value) {
+        featPicks.push({ parent: String(args.parentEngine), value, label: String(args.name) });
+      } else plan.ignored.push(`${e.name} (${String(args.name)})`);
       continue;
     }
 
@@ -392,6 +412,10 @@ export function planFromDemiplane(
         const grade = /^(?:armor|weapon)-improvement-(.+)$/.exec(k.slug);
         if (grade && args.parentEngine) {
           gradeUpgrades.push({ parent: String(args.parentEngine), grade: grade[1] });
+          break;
+        }
+        if (grade) {
+          plan.ignored.push(`grade upgrade "${k.slug}" not attached to any item`);
           break;
         }
         const item: PlannedItem = {

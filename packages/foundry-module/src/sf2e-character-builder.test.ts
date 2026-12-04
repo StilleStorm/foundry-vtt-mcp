@@ -71,6 +71,32 @@ describe('Sf2eCharacterBuilder.applyPicks', () => {
     ]);
   });
 
+  it('answers a choice from an inline list with a pick that is one of its values', () => {
+    const source = {
+      system: {
+        rules: [
+          {
+            key: 'ChoiceSet',
+            flag: 'skill',
+            choices: [{ value: 'deception' }, { value: 'diplomacy' }],
+          },
+          {
+            key: 'ChoiceSet',
+            rollOption: 'predatory',
+            choices: [{ value: 'claw' }, { value: 'jaws' }],
+          },
+          { key: 'ChoiceSet', flag: 'other', choices: [{ value: 'x' }] },
+        ],
+      },
+    };
+    Sf2eCharacterBuilder.applyPicks(source, ['claw', 'diplomacy']);
+    expect(source.system.rules.map((r: any) => r.selection)).toEqual([
+      'diplomacy',
+      'claw',
+      undefined,
+    ]);
+  });
+
   it('leaves choices open without picks', () => {
     const source = { system: { rules: [{ key: 'ChoiceSet', choices: { config: 'skills' } }] } };
     Sf2eCharacterBuilder.applyPicks(source, undefined);
