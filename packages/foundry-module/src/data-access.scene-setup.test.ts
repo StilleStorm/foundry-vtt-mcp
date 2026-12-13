@@ -209,6 +209,28 @@ describe('scene setup', () => {
       expect(sceneCreate.mock.calls[1][0].folder).toBe('newFolder');
     });
 
+    it('reads the size of an animated (.webm) map from the video', async () => {
+      const { sceneCreate } = stubWorld();
+      class FakeVideo {
+        videoWidth = 2520;
+        videoHeight = 1680;
+        preload = '';
+        muted = false;
+        onloadedmetadata: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        set src(_value: string) {
+          queueMicrotask(() => this.onloadedmetadata?.());
+        }
+      }
+      vi.stubGlobal('document', { createElement: () => new FakeVideo() });
+
+      await access().createScene({ name: 'Anim', background_image: 'maps/cave.webm' });
+
+      const data = sceneCreate.mock.calls[0][0];
+      expect(data.width).toBe(2520);
+      expect(data.height).toBe(1680);
+    });
+
     it('fails clearly when the image cannot be loaded', async () => {
       const { sceneCreate } = stubWorld();
 

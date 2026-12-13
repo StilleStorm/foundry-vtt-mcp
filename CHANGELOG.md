@@ -3,7 +3,7 @@
 ### New Features
 
 - **Scene setup tools** — build a battle scene from a map image without opening the scene config:
-  - `manage-scene` with `action: "create"`: background image, size (defaults to the image size), grid type/size/distance/units, grid line colour and opacity, background offset, padding, token vision, darkness and global light, folder. Created inactive unless `activate` is true. The image path is checked before the scene is created. `token_vision` must be chosen explicitly (on for battle maps, off for world maps and handouts), since Foundry's default can leave a battle map without vision.
+  - `manage-scene` with `action: "create"`: background image, size (defaults to the image size), grid type/size/distance/units, grid line colour and opacity, background offset, padding, token vision, darkness and global light, folder. Created inactive unless `activate` is true. The image path is checked before the scene is created; animated maps (.webm/.mp4) work too. `token_vision` must be chosen explicitly (on for battle maps, off for world maps and handouts), since Foundry's default can leave a battle map without vision.
   - `manage-scene` with `action: "update"`: change any of those settings, or the name, on an existing scene; only the fields passed change.
   - On Foundry v14 both write the background image and colour to the scene's first Level (where v14 keeps them), on v13 to the Scene.
   - `add-scene-elements`: walls, lights, drawings and tiles in one call, any combination.
