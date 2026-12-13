@@ -8275,14 +8275,26 @@ export class FoundryDataAccess {
     label = 'background image'
   ): Promise<{ width: number; height: number }> {
     return new Promise((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
-      img.onerror = () =>
+      const fail = () =>
         reject(
           new Error(
             `Could not load ${label} "${src}". Use a path relative to the Foundry Data folder, e.g. "maps/forest.jpg".`
           )
         );
+      // Animated maps (.webm, .mp4) are videos: an <img> can't load them.
+      if (/\.(webm|mp4|m4v|ogv|ogg)(\?.*)?$/i.test(src)) {
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.muted = true;
+        video.onloadedmetadata = () =>
+          resolve({ width: video.videoWidth, height: video.videoHeight });
+        video.onerror = fail;
+        video.src = src;
+        return;
+      }
+      const img = new Image();
+      img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+      img.onerror = fail;
       img.src = src;
     });
   }
